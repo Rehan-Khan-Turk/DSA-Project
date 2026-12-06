@@ -1,14 +1,18 @@
 import models.Vehicle;
 import models.user;
+import src.Managers.UserManager;
+import src.Managers.VehicleManager;
+import src.Models.customer;
+import src.Models.purchase;
 import models.payment;
 import java.time.LocalDate;
 import models.ReportManager;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class main {
     public static void main(String[] args) {
-    
             user user1 = new user(
             005,
             "Rehan Khan Turk",
