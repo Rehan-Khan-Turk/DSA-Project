@@ -1,24 +1,13 @@
+import models.Vehicle;
+import models.user;
+import models.payment;
 import java.time.LocalDate;
+import models.ReportManager;
 import java.util.ArrayList;
 import java.util.List;
-import src.Managers.VehicleManager;
-import src.Managers.ReportManager;
-import src.Managers.CustomerManager;
-import src.Models.Vehicle;
-import src.Models.customer;
-import src.Models.payment;
-import src.Models.purchase;
-import src.Models.user;
 
 public class main {
     public static void main(String[] args) {
-        Vehicle car = new Vehicle(
-            101, "Toyota", "Corolla",
-            2023, "White", "ABC-123", 4500000
-        );
-
-        System.out.println(car);
-        System.out.println("Available: " + car.isAvailable());
     
             user user1 = new user(
             005,
