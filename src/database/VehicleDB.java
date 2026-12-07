@@ -1,151 +1,171 @@
+
 package src.database;
+
 import src.Models.Vehicle;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class VehicleDB {
 
-    public void addVehicle(Vehicle v) {
+    public boolean addVehicle(Vehicle v) {
 
         String sql = "INSERT INTO VEHICLES " +
                 "(VEHICLEID, MAKE, MODEL, VEHICLE_YEAR, COLOR, LICENSEPLATE, AVAILABLE, PRICE) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-        Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
 
-        if (con == null) {
-            System.out.println("Database connection unavailable.");
-            return;
-        }
+            if (con == null) {
+                throw new RuntimeException("Database connection unavailable.");
+            }
 
-        try (Connection connection = con;  PreparedStatement ps = connection.prepareStatement(sql)) {
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, v.getVehicleID());
-            ps.setString(2, v.getMake());
-            ps.setString(3, v.getModel());
-            ps.setInt(4, v.getYear());
-            ps.setString(5, v.getColor());
-            ps.setString(6, v.getLicensePlate());
-            ps.setString(7, v.isAvailable() ? "Y" : "N");
-            ps.setDouble(8, v.getPrice());
+                ps.setInt(1, v.getVehicleID());
+                ps.setString(2, v.getMake());
+                ps.setString(3, v.getModel());
+                ps.setInt(4, v.getYear());
+                ps.setString(5, v.getColor());
+                ps.setString(6, v.getLicensePlate());
+                ps.setString(7, v.isAvailable() ? "Y" : "N");
+                ps.setDouble(8, v.getPrice());
 
-            int result = ps.executeUpdate();
-
-            if (result > 0) {
-                System.out.println("Vehicle saved in Oracle successfully!");
+                return ps.executeUpdate() > 0;
             }
 
         } catch (SQLException e) {
-            System.out.println("Error saving vehicle:");
-            e.printStackTrace();
+            throw new RuntimeException("Error adding vehicle: " + e.getMessage(), e);
         }
     }
-    public void viewAllVehicles() {
+
+    public List<Vehicle> viewAllVehicles() {
+
+        List<Vehicle> vehicles = new ArrayList<>();
         String sql = "SELECT * FROM VEHICLES";
+
         try (Connection con = DBConnection.getConnection()) {
+
             if (con == null) {
-                System.out.println("Database connection unavailable.");
-                return;
+                throw new RuntimeException("Database connection unavailable.");
             }
+
             try (PreparedStatement ps = con.prepareStatement(sql);ResultSet rs = ps.executeQuery()) {
-                System.out.println("\n--- ALL VEHICLES ---");
+
                 while (rs.next()) {
-                    System.out.println("Vehicle ID: " + rs.getInt("VEHICLEID"));
-                    System.out.println("Make: " + rs.getString("MAKE"));
-                    System.out.println("Model: " + rs.getString("MODEL"));
-                    System.out.println("Year: " + rs.getInt("VEHICLE_YEAR"));
-                    System.out.println("Color: " + rs.getString("COLOR"));
-                    System.out.println("License Plate: " + rs.getString("LICENSEPLATE"));
-                    System.out.println("Available: " + rs.getString("AVAILABLE"));
-                    System.out.println("Price: " + rs.getDouble("PRICE"));
-                    System.out.println("-------------------------");
+
+                    Vehicle v = new Vehicle(
+                            rs.getInt("VEHICLEID"),
+                            rs.getString("MAKE"),
+                            rs.getString("MODEL"),
+                            rs.getInt("VEHICLE_YEAR"),
+                            rs.getString("COLOR"),
+                            rs.getString("LICENSEPLATE"),
+                            rs.getDouble("PRICE")
+                    );
+
+                    v.setAvailable("Y".equals(rs.getString("AVAILABLE")));
+                    vehicles.add(v);
                 }
             }
+
         } catch (SQLException e) {
-            System.out.println("Error retrieving vehicles:");
-            e.printStackTrace();
+            throw new RuntimeException("Error retrieving vehicles: " + e.getMessage(), e);
         }
+
+        return vehicles;
     }
-    public void searchVehicleByID(int vehicleID) {
+
+    public Vehicle searchVehicleByID(int vehicleID) {
+
         String sql = "SELECT * FROM VEHICLES WHERE VEHICLEID = ?";
+
         try (Connection con = DBConnection.getConnection()) {
+
             if (con == null) {
-                System.out.println("Database connection unavailable.");
-                return;
+                throw new RuntimeException("Database connection unavailable.");
             }
+
             try (PreparedStatement ps = con.prepareStatement(sql)) {
+
                 ps.setInt(1, vehicleID);
+
                 try (ResultSet rs = ps.executeQuery()) {
+
                     if (rs.next()) {
-                        System.out.println("\n--- VEHICLE FOUND ---");
-                        System.out.println("Vehicle ID: " + rs.getInt("VEHICLEID"));
-                        System.out.println("Make: " + rs.getString("MAKE"));
-                        System.out.println("Model: " + rs.getString("MODEL"));
-                        System.out.println("Year: " + rs.getInt("VEHICLE_YEAR"));
-                        System.out.println("Color: " + rs.getString("COLOR"));
-                        System.out.println("License Plate: " + rs.getString("LICENSEPLATE"));
-                        System.out.println("Available: " + rs.getString("AVAILABLE"));
-                        System.out.println("Price: " + rs.getDouble("PRICE"));
-                    } else {
-                        System.out.println("Vehicle not found!");
+
+                        Vehicle v = new Vehicle(
+                                rs.getInt("VEHICLEID"),
+                                rs.getString("MAKE"),
+                                rs.getString("MODEL"),
+                                rs.getInt("VEHICLE_YEAR"),
+                                rs.getString("COLOR"),
+                                rs.getString("LICENSEPLATE"),
+                                rs.getDouble("PRICE")
+                        );
+
+                        v.setAvailable("Y".equals(rs.getString("AVAILABLE")));
+                        return v;
                     }
                 }
             }
+
         } catch (SQLException e) {
-            System.out.println("Error searching vehicle:");
-            e.printStackTrace();
+            throw new RuntimeException("Error searching vehicle: " + e.getMessage(), e);
         }
+
+        return null;
     }
-    public void updateVehiclePrice(int vehicleID, double newPrice) {
-        String sql = "UPDATE VEHICLES SET PRICE = ? WHERE VEHICLEID = ?";
+
+    public boolean updateVehiclePrice(int vehicleID, double newPrice) {
+
         if (newPrice < 0) {
-            System.out.println("Price cannot be negative!");
-            return;
+            throw new IllegalArgumentException("Price cannot be negative.");
         }
+
+        String sql = "UPDATE VEHICLES SET PRICE = ? WHERE VEHICLEID = ?";
+
         try (Connection con = DBConnection.getConnection()) {
+
             if (con == null) {
-                System.out.println("Database connection unavailable.");
-                return;
+                throw new RuntimeException("Database connection unavailable.");
             }
+
             try (PreparedStatement ps = con.prepareStatement(sql)) {
+
                 ps.setDouble(1, newPrice);
                 ps.setInt(2, vehicleID);
-                int result = ps.executeUpdate();
-                if (result > 0) {
-                    System.out.println("Vehicle price updated successfully!");
-                } else {
-                    System.out.println("Vehicle not found!");
-                }
+
+                return ps.executeUpdate() > 0;
             }
+
         } catch (SQLException e) {
-            System.out.println("Error updating vehicle:");
-            e.printStackTrace();
+            throw new RuntimeException("Error updating vehicle: " + e.getMessage(), e);
         }
     }
-    public void deleteVehicle(int vehicleID) {
+
+    public boolean deleteVehicle(int vehicleID) {
+
         String sql = "DELETE FROM VEHICLES WHERE VEHICLEID = ?";
+
         try (Connection con = DBConnection.getConnection()) {
+
             if (con == null) {
-                System.out.println("Database connection unavailable.");
-                return;
+                throw new RuntimeException("Database connection unavailable.");
             }
+
             try (PreparedStatement ps = con.prepareStatement(sql)) {
+
                 ps.setInt(1, vehicleID);
-                int result = ps.executeUpdate();
-                if (result > 0) {
-                    System.out.println("Vehicle deleted successfully!");
-                } else {
-                    System.out.println("Vehicle not found!");
-                }
+                return ps.executeUpdate() > 0;
             }
+
         } catch (SQLException e) {
-            System.out.println("Error deleting vehicle:");
-            System.out.println("A vehicle linked to a purchase cannot be deleted.");
-            e.printStackTrace();
+            throw new RuntimeException(
+                    "Vehicle could not be deleted: " + e.getMessage(), e);
         }
     }
 }
-
-
