@@ -152,10 +152,8 @@ public class CustomerDB {
             try (PreparedStatement ps = con.prepareStatement(sql)) {
 
                 ps.setInt(1, customerID);
-
                 return ps.executeUpdate() > 0;
             }
-
         } catch (SQLException e) {
             throw new RuntimeException("Error deleting customer: " + e.getMessage(), e);
         }
