@@ -4,6 +4,7 @@ src\Managers\UserManager.class
 src\Managers\VehicleManager.class
 src\database\CustomerDB.class
 src\api\BackendApplication.class
+src\api\CustomerController.class
 src\database\VehicleDB.class
 src\Models\customer.class
 src\database\DatabaseService.class
