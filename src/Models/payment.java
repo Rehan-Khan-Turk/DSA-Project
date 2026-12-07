@@ -8,15 +8,23 @@ public class payment {
     private double amountPaid;
     private String paymentMethod;
     private LocalDate paymentDate;
-    public payment(int paymentId, int purchaseId, String customerName, double totalAmount, double amountPaid, String paymentMethod, LocalDate paymentDate) {
-        setPaymentId(paymentId);
-        setPurchaseId(purchaseId);
-        setCustomerName(customerName);
-        setTotalAmount(totalAmount);
-        setAmountPaid(amountPaid);
-        setPaymentMethod(paymentMethod);
-        this.paymentDate = LocalDate.now();
+public payment(int paymentId, int purchaseId, String customerName,
+        double totalAmount, double amountPaid,
+        String paymentMethod, LocalDate paymentDate) {
+
+    setPaymentId(paymentId);
+    setPurchaseId(purchaseId);
+    setCustomerName(customerName);
+    setTotalAmount(totalAmount);
+    setAmountPaid(amountPaid);
+    setPaymentMethod(paymentMethod);
+
+    if (paymentDate == null) {
+        throw new IllegalArgumentException("Payment date cannot be null");
     }
+
+    this.paymentDate = paymentDate;
+}
     public int getPaymentId() {
         return paymentId;
     }
