@@ -48,7 +48,7 @@
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-maven-plugin</artifactId>
     <configuration>
-        <mainClass>api.BackendApplication</mainClass>
+    <mainClass>src.api.BackendApplication</mainClass>
     </configuration>
 </plugin>
 
