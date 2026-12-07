@@ -3,7 +3,7 @@ import src.Models.customer;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-public class customerdb {
+public class CustomerDB {
     public void addCustomer(customer c) {
         String sql = "INSERT INTO CAR_CUSTOMERS " +
                 "(CUSTOMERID, NAME, PHONE, EMAIL, ADDRESS, CNIC) " +
