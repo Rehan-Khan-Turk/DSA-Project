@@ -259,53 +259,104 @@
             </section>
 
             <!-- VEHICLES -->
-            <section class="content-section" id="vehicles">
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">THE VELTRIX COLLECTION</span>
-                        <h2>Vehicle Inventory</h2>
-                        <p>Explore and monitor your dealership inventory.</p>
-                    </div>
-                    <span class="record-count" id="vehicleCount">0 Records</span>
-                </div>
+            
+<!-- VEHICLES / INVENTORY -->
+ <section class="content-section" id="vehicles">
+    
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">THE VELTRIX COLLECTION</span>
+            <h2>Vehicle Inventory</h2>
+            <p>Explore and monitor your dealership inventory.</p>
+        </div>
+        
+        <span class="record-count" id="vehicleCount">0 Records</span>
+    </div>
 
-                <div class="inventory-intro">
-                    <div>
-                        <span>ENGINEERED FOR EVERY JOURNEY.</span>
-                        <h2>Our Collection.</h2>
-                    </div>
-                    <div class="inventory-mark">VM / 01</div>
-                </div>
+    <!-- INVENTORY HERO -->
+     <div class="inventory-intro">
+        <div>
+            <span>ENGINEERED FOR EVERY JOURNEY.</span>
+            <h2>Our Collection.</h2>
+            <p>Precision. Performance. Perfection.</p>
+        </div>
+        
+        <div class="inventory-mark">VM / 01</div>
+    </div>
+    
+    <div class="panel vehicle-form-panel">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">NEW INVENTORY ENTRY</span>
+                <h3>Add New Vehicle</h3>
+                <p>Enter the vehicle details below.</p>
+            </div>
+        </div>
+        
+        <form id="addVehicleForm" class="vehicle-form">
+            <div class="vehicle-form-grid">
+                <input type="number" id="vehicleID" placeholder="Vehicle ID" required>
+                <input type="text" id="vehicleMake" placeholder="Make (e.g. Toyota)" required>
+                <input type="text" id="vehicleModel" placeholder="Model (e.g. Corolla)" required>
+                <input type="number" id="vehicleYear" placeholder="Year" required>
+                <input type="text" id="vehicleColor" placeholder="Color" required>
+                <input type="text" id="vehiclePlate" placeholder="License Plate" required>
+                <input type="number" id="vehiclePrice" placeholder="Price (PKR)" min="0" step="0.01" required>
+                
+                <select id="vehicleAvailable" required>
+                    <option value="true">Available</option>
+                    <option value="false">Sold</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="refresh-btn">
+                + Add Vehicle
+            </button>
+        </form>
+    </div>
 
-                <div class="panel">
-                    <div class="panel-header">
-                        <div>
-                            <span class="eyebrow">INVENTORY DATABASE</span>
-                            <h3>Vehicle Records</h3>
-                        </div>
-                    </div>
 
-                    <div class="table-wrapper">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>MAKE</th>
-                                    <th>MODEL</th>
-                                    <th>YEAR</th>
-                                    <th>COLOR</th>
-                                    <th>LICENSE PLATE</th>
-                                    <th>PRICE</th>
-                                    <th>STATUS</th>
-                                </tr>
-                            </thead>
-                            <tbody id="vehiclesTable">
-                                <tr><td colspan="8">Loading...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
+    <!-- INVENTORY DATABASE -->
+     <div class="panel inventory-panel">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">INVENTORY DATABASE</span>
+                <h3>Vehicle Records</h3>
+                <p>Complete list of dealership vehicles.</p>
+            </div>
+            
+            <span class="inventory-label">
+                LIVE INVENTORY
+            </span>
+        </div>
+        
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>MAKE</th>
+                        <th>MODEL</th>
+                        <th>YEAR</th>
+                        <th>COLOR</th>
+                        <th>LICENSE PLATE</th>
+                        <th>PRICE</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+            <tbody id="vehiclesTable">
+                <tr>
+                    <td colspan="8">Loading vehicles...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
 
             <!-- PURCHASES -->
             <section class="content-section" id="purchases">
