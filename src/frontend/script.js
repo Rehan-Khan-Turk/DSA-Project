@@ -204,9 +204,15 @@ function renderVehicles() {
                             ${vehicle.available ? "Available" : "Sold"}
                         </span>
                     </td>
+                    <td>
+                        <button class="refresh-btn"
+                        onclick="updateVehiclePrice(${vehicle.vehicleID}, ${vehicle.price})">
+                        Edit Price
+                        </button>
+                    </td>
                 </tr>
             `).join("")
-            : messageRow(8, "No vehicles found.");
+            : messageRow(9, "No vehicles found.");
 }
 
 function renderPurchases() {
@@ -301,7 +307,7 @@ function showErrorMessages() {
         messageRow(6, "Unable to load customers.");
 
     document.getElementById("vehiclesTable").innerHTML =
-        messageRow(8, "Unable to load vehicles.");
+        messageRow(9, "Unable to load vehicles.");
 
     document.getElementById("purchasesTable").innerHTML =
         messageRow(5, "Unable to load purchases.");
@@ -366,3 +372,81 @@ function showSection(sectionName) {
 document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
 
 loadDashboard();
+
+// ADD VEHICLE TO DATABASE
+
+document.getElementById("addVehicleForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const vehicle = {
+        vehicleID: Number(document.getElementById("vehicleID").value),
+        make: document.getElementById("vehicleMake").value.trim(),
+        model: document.getElementById("vehicleModel").value.trim(),
+        year: Number(document.getElementById("vehicleYear").value),
+        color: document.getElementById("vehicleColor").value.trim(),
+        licensePlate: document.getElementById("vehiclePlate").value.trim(),
+        price: Number(document.getElementById("vehiclePrice").value),
+        available: document.getElementById("vehicleAvailable").value === "true"
+    };
+
+    try {
+        const response = await fetch(API.vehicles, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(vehicle)
+        });
+
+        if (!response.ok) {
+            throw new Error("Vehicle could not be added.");
+        }
+
+        alert("Vehicle added successfully!");
+
+        this.reset();
+
+        await loadDashboard();
+
+    } catch (error) {
+        console.error("Add Vehicle Error:", error);
+        alert("Error adding vehicle. Check backend and console.");
+    }
+});
+// UPDATE VEHICLE PRICE
+
+async function updateVehiclePrice(vehicleID, currentPrice) {
+
+    const newPrice = prompt("Enter new vehicle price:", currentPrice);
+
+    if (newPrice === null) return;
+
+    const price = Number(newPrice);
+
+    if (newPrice.trim() === "" || !Number.isFinite(price) || price < 0) {
+        alert("Please enter a valid price.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API.vehicles}/${vehicleID}/price`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ price: price })
+        });
+
+        if (!response.ok) {
+            throw new Error("Price could not be updated.");
+        }
+
+        alert("Vehicle price updated successfully!");
+
+        await loadDashboard();
+
+    } catch (error) {
+        console.error("Update Price Error:", error);
+        alert("Error updating price. Check backend and console.");
+    }
+}
