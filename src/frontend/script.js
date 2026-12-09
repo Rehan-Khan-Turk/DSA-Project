@@ -213,6 +213,19 @@ function renderVehicles() {
                 </tr>
             `).join("")
             : messageRow(9, "No vehicles found.");
+            
+            const searchInput = document.getElementById("vehicleSearch");
+            const filterInput = document.getElementById("vehicleFilter");
+            
+            if (searchInput && !searchInput.dataset.bound) {
+                searchInput.addEventListener("input", renderVehicles);
+                searchInput.dataset.bound = "true";
+            }
+            
+            if (filterInput && !filterInput.dataset.bound) {
+                filterInput.addEventListener("change", renderVehicles);
+                filterInput.dataset.bound = "true";
+            }
 }
 
 function renderPurchases() {
