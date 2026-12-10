@@ -2,9 +2,11 @@ package src.api;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+
 import src.database.VehicleDB;
 import src.database.DatabaseService;
 import src.Models.Vehicle;
+
 import java.util.List;
 
 @RestController
@@ -62,6 +64,24 @@ public class VehicleController {
         return ResponseEntity.notFound().build();
     }
 
+    // UPDATE VEHICLE AVAILABLE / SOLD STATUS
+    @PutMapping("/{id}/availability")
+    public ResponseEntity<String> updateVehicleAvailability(
+            @PathVariable int id,
+            @RequestBody AvailabilityRequest request) {
+
+        boolean result = vehicleDB.updateVehicleAvailability(
+                id,
+                request.isAvailable()
+        );
+
+        if (result) {
+            return ResponseEntity.ok("Vehicle availability updated successfully!");
+        }
+
+        return ResponseEntity.notFound().build();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteVehicle(@PathVariable int id) {
 
@@ -84,6 +104,19 @@ public class VehicleController {
 
         public void setPrice(double price) {
             this.price = price;
+        }
+    }
+
+    public static class AvailabilityRequest {
+
+        private boolean available;
+
+        public boolean isAvailable() {
+            return available;
+        }
+
+        public void setAvailable(boolean available) {
+            this.available = available;
         }
     }
 }

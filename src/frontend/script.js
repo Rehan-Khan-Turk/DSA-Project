@@ -51,7 +51,7 @@ function messageRow(columns, message) {
 
 
 // =================================
-// VELTRIX TOAST NOTIFICATIONS
+// VELTRIX NOTIFICATIONS
 // =================================
 
 function showToast(message, type = "success") {
@@ -77,7 +77,6 @@ function showToast(message, type = "success") {
     }
 
     messageText.textContent = message;
-
     toast.classList.add("show");
 
     toastTimer = setTimeout(() => {
@@ -226,12 +225,8 @@ function renderDashboard() {
     const sold = vehicles.length - available;
 
     document.getElementById("availableVehicles").textContent = available;
-
-    document.getElementById("availableLabel").textContent =
-        `Available: ${available}`;
-
-    document.getElementById("soldLabel").textContent =
-        `Sold: ${sold}`;
+    document.getElementById("availableLabel").textContent = `Available: ${available}`;
+    document.getElementById("soldLabel").textContent = `Sold: ${sold}`;
 
     const percentage = vehicles.length
         ? (available / vehicles.length) * 100
@@ -319,22 +314,19 @@ function renderVehicles() {
 
             ? filteredVehicles.map(vehicle => {
 
+                const vehicleID = Number(vehicle.vehicleID);
+
                 const isEditing =
-                    String(editingVehicleID) === String(vehicle.vehicleID);
+                    String(editingVehicleID) === String(vehicleID);
 
                 return `
                     <tr>
 
                         <td>${safe(vehicle.vehicleID)}</td>
-
                         <td>${safe(vehicle.make)}</td>
-
                         <td>${safe(vehicle.model)}</td>
-
                         <td>${safe(vehicle.year)}</td>
-
                         <td>${safe(vehicle.color)}</td>
-
                         <td>${safe(vehicle.licensePlate)}</td>
 
                         <td>
@@ -356,31 +348,25 @@ function renderVehicles() {
                         </td>
 
                         <td>
-
                             <span class="status-badge ${
                                 vehicle.available
                                     ? "status-available"
                                     : "status-sold"
                             }">
-
                                 ${vehicle.available ? "Available" : "Sold"}
-
                             </span>
-
                         </td>
 
                         <td>
-
                             ${
                                 isEditing
-
                                     ? `
                                         <div class="edit-actions">
 
                                             <button
                                                 type="button"
                                                 class="btn-save"
-                                                onclick="saveVehiclePrice(${Number(vehicle.vehicleID)})"
+                                                onclick="saveVehiclePrice(${vehicleID})"
                                             >
                                                 Save
                                             </button>
@@ -395,22 +381,40 @@ function renderVehicles() {
 
                                         </div>
                                     `
-
                                     : `
                                         <div class="vehicle-actions">
 
                                             <button
                                                 type="button"
                                                 class="action-btn btn-edit"
-                                                onclick="startVehicleEdit(${Number(vehicle.vehicleID)})"
+                                                onclick="startVehicleEdit(${vehicleID})"
                                             >
                                                 Edit Price
                                             </button>
 
                                             <button
                                                 type="button"
+                                                class="action-btn ${
+                                                    vehicle.available
+                                                        ? "btn-sold"
+                                                        : "btn-available"
+                                                }"
+                                                onclick="updateVehicleAvailability(
+                                                    ${vehicleID},
+                                                    ${!vehicle.available}
+                                                )"
+                                            >
+                                                ${
+                                                    vehicle.available
+                                                        ? "Mark as Sold"
+                                                        : "Mark Available"
+                                                }
+                                            </button>
+
+                                            <button
+                                                type="button"
                                                 class="action-btn btn-delete"
-                                                onclick="deleteVehicle(${Number(vehicle.vehicleID)})"
+                                                onclick="deleteVehicle(${vehicleID})"
                                             >
                                                 Delete
                                             </button>
@@ -418,7 +422,6 @@ function renderVehicles() {
                                         </div>
                                     `
                             }
-
                         </td>
 
                     </tr>
@@ -472,7 +475,6 @@ async function saveVehiclePrice(vehicleID) {
     if (!priceInput) return;
 
     const newPrice = priceInput.value.trim();
-
     const price = Number(newPrice);
 
     if (
@@ -481,9 +483,7 @@ async function saveVehiclePrice(vehicleID) {
         price < 0
     ) {
         showToast("Please enter a valid vehicle price.", "error");
-
         priceInput.focus();
-
         return;
     }
 
@@ -493,11 +493,9 @@ async function saveVehiclePrice(vehicleID) {
             `${API.vehicles}/${vehicleID}/price`,
             {
                 method: "PUT",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({
                     price: price
                 })
@@ -527,7 +525,50 @@ async function saveVehiclePrice(vehicleID) {
 
 
 // =================================
-// DELETE VEHICLE - CUSTOM MODAL
+// UPDATE VEHICLE AVAILABILITY
+// =================================
+
+async function updateVehicleAvailability(vehicleID, available) {
+
+    const action = available ? "Available" : "Sold";
+
+    try {
+
+        const response = await fetch(
+            `${API.vehicles}/${vehicleID}/availability`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    available: available
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Vehicle status could not be updated.");
+        }
+
+        await loadDashboard();
+
+        showToast(`Vehicle ID ${vehicleID} is now ${action}.`);
+
+    } catch (error) {
+
+        console.error("Vehicle Status Error:", error);
+
+        showToast(
+            "Could not update vehicle status. Check the backend.",
+            "error"
+        );
+    }
+}
+
+
+// =================================
+// DELETE VEHICLE MODAL
 // =================================
 
 function deleteVehicle(vehicleID) {
@@ -540,7 +581,6 @@ function deleteVehicle(vehicleID) {
     const modal = document.getElementById("deleteModal");
 
     modal.classList.add("active");
-
     modal.setAttribute("aria-hidden", "false");
 }
 
@@ -554,7 +594,6 @@ function closeDeleteModal() {
     const modal = document.getElementById("deleteModal");
 
     modal.classList.remove("active");
-
     modal.setAttribute("aria-hidden", "true");
 
     pendingDeleteVehicleID = null;
@@ -574,7 +613,6 @@ async function confirmVehicleDelete() {
     const confirmButton = document.getElementById("confirmDeleteBtn");
 
     confirmButton.disabled = true;
-
     confirmButton.textContent = "Deleting...";
 
     try {
@@ -610,7 +648,6 @@ async function confirmVehicleDelete() {
     } finally {
 
         confirmButton.disabled = false;
-
         confirmButton.textContent = "Delete Vehicle";
     }
 }
@@ -629,7 +666,6 @@ function renderPurchases() {
 
     document.getElementById("purchasesTable").innerHTML =
         purchases.length
-
             ? purchases.map(purchase => `
                 <tr>
                     <td>${safe(purchase.purchaseID)}</td>
@@ -639,7 +675,6 @@ function renderPurchases() {
                     <td>${formatCurrency(purchase.amount)}</td>
                 </tr>
             `).join("")
-
             : messageRow(5, "No purchases found.");
 }
 
@@ -657,7 +692,6 @@ function renderPayments() {
 
     document.getElementById("paymentsTable").innerHTML =
         payments.length
-
             ? payments.map(payment => {
 
                 const status = String(
@@ -676,34 +710,22 @@ function renderPayments() {
 
                 return `
                     <tr>
-
                         <td>${safe(payment.paymentId)}</td>
-
                         <td>${safe(payment.purchaseId)}</td>
-
                         <td>${safe(payment.customerName)}</td>
-
                         <td>${formatCurrency(payment.totalAmount)}</td>
-
                         <td>${formatCurrency(payment.amountPaid)}</td>
-
                         <td>${formatCurrency(payment.remainingBalance)}</td>
-
                         <td>${safe(payment.paymentMethod)}</td>
-
                         <td>
-
                             <span class="status-badge ${statusClass}">
                                 ${safe(payment.paymentStatus)}
                             </span>
-
                         </td>
-
                     </tr>
                 `;
 
             }).join("")
-
             : messageRow(8, "No payments found.");
 }
 
@@ -721,39 +743,25 @@ function renderUsers() {
 
     document.getElementById("usersTable").innerHTML =
         users.length
-
             ? users.map(user => `
                 <tr>
-
                     <td>${safe(user.userID)}</td>
-
                     <td>${safe(user.username)}</td>
-
                     <td>${safe(user.name)}</td>
-
                     <td>${safe(user.email)}</td>
-
                     <td>${safe(user.phone)}</td>
-
                     <td>${safe(user.role)}</td>
-
                     <td>
-
                         <span class="status-badge ${
                             user.active
                                 ? "status-active"
                                 : "status-inactive"
                         }">
-
                             ${user.active ? "Active" : "Inactive"}
-
                         </span>
-
                     </td>
-
                 </tr>
             `).join("")
-
             : messageRow(7, "No users found.");
 }
 
@@ -827,7 +835,6 @@ function showSection(sectionName) {
     if (!selectedSection || !selectedLink) return;
 
     selectedSection.classList.add("active");
-
     selectedLink.classList.add("active");
 }
 
@@ -858,7 +865,7 @@ document.getElementById("vehicleFilter").addEventListener(
 
 
 // =================================
-// CLOSE MODAL ON BACKGROUND CLICK
+// CLOSE MODAL
 // =================================
 
 document.getElementById("deleteModal").addEventListener(
@@ -871,9 +878,6 @@ document.getElementById("deleteModal").addEventListener(
     }
 );
 
-
-// CLOSE MODAL WITH ESCAPE KEY
-
 document.addEventListener("keydown", event => {
 
     if (event.key === "Escape") {
@@ -883,7 +887,7 @@ document.addEventListener("keydown", event => {
 
 
 // =================================
-// ADD VEHICLE TO DATABASE
+// ADD VEHICLE
 // =================================
 
 document.getElementById("addVehicleForm").addEventListener(
@@ -921,13 +925,10 @@ document.getElementById("addVehicleForm").addEventListener(
         try {
 
             const response = await fetch(API.vehicles, {
-
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify(vehicle)
             });
 

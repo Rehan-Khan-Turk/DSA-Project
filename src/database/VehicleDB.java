@@ -147,6 +147,31 @@ public class VehicleDB {
         }
     }
 
+    // UPDATE VEHICLE AVAILABILITY
+    public boolean updateVehicleAvailability(int vehicleID, boolean available) {
+
+        String sql = "UPDATE VEHICLES SET AVAILABLE = ? WHERE VEHICLEID = ?";
+
+        try (Connection con = DBConnection.getConnection()) {
+
+            if (con == null) {
+                throw new RuntimeException("Database connection unavailable.");
+            }
+
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                ps.setString(1, available ? "Y" : "N");
+                ps.setInt(2, vehicleID);
+
+                return ps.executeUpdate() > 0;
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Error updating vehicle availability: " + e.getMessage(), e);
+        }
+    }
+
     public boolean deleteVehicle(int vehicleID) {
 
         String sql = "DELETE FROM VEHICLES WHERE VEHICLEID = ?";

@@ -1473,3 +1473,41 @@ tbody tr:last-child td {
         padding: 28px 22px;
     }
 }
+/* =================================
+   VEHICLE STATUS BUTTONS
+================================= */
+
+.btn-sold {
+    background: #321a1d;
+    color: #ff737d;
+    border: 1px solid #8e3039;
+}
+
+.btn-sold:hover {
+    background: #4a2026;
+    border-color: #ff525e;
+    box-shadow: 0 0 12px #ff525e35;
+}
+
+.btn-available {
+    background: #15382d;
+    color: #56e4b3;
+    border: 1px solid #287c63;
+}
+
+.btn-available:hover {
+    background: #205440;
+    border-color: #56e4b3;
+    box-shadow: 0 0 12px #28c99435;
+}
+
+.vehicle-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.vehicle-actions .action-btn {
+    white-space: nowrap;
+}
