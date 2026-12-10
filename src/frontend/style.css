@@ -1,4 +1,3 @@
-
 :root {
     --bg: #090909;
     --surface: #111111;
@@ -201,6 +200,7 @@ button {
         opacity: 0;
         transform: translateY(8px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -656,7 +656,7 @@ tbody tr:last-child td {
     letter-spacing: 1px;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE LAYOUT */
 
 @media (max-width: 1150px) {
     .topbar {
@@ -834,9 +834,7 @@ tbody tr:last-child td {
     }
 }
 
-/* =================================
-   VELTRIX PREMIUM BRANDING
-================================= */
+/* BRAND AND HERO REFINEMENTS */
 
 .brand {
     display: flex;
@@ -872,22 +870,16 @@ tbody tr:last-child td {
     letter-spacing: 3px;
 }
 
-/* PREMIUM HERO */
-
 .welcome-banner {
     min-height: 490px;
     position: relative;
     isolation: isolate;
     overflow: hidden;
-
     display: flex;
     align-items: center;
-
     padding: 60px 6%;
     margin-bottom: 55px;
-
     border: 1px solid #333;
-
     background:
         linear-gradient(
             90deg,
@@ -933,10 +925,8 @@ tbody tr:last-child td {
 
 .hero-content h1 {
     margin: 25px 0 20px;
-
     font-size: clamp(42px, 6vw, 76px);
     line-height: .98;
-
     font-weight: 900;
     letter-spacing: -3.5px;
     color: #fff;
@@ -948,7 +938,6 @@ tbody tr:last-child td {
 
 .hero-content p {
     max-width: 420px;
-
     color: #c4c4c4;
     font-size: 12px;
     line-height: 1.9;
@@ -958,18 +947,14 @@ tbody tr:last-child td {
     display: inline-flex;
     align-items: center;
     gap: 22px;
-
     margin-top: 32px;
     padding: 16px 22px;
-
     background: #d91f30;
     border: 1px solid #f04450;
-
     color: #fff;
     font-size: 9px;
     font-weight: 900;
     letter-spacing: 1.2px;
-
     transition: .3s ease;
 }
 
@@ -987,10 +972,8 @@ tbody tr:last-child td {
     position: absolute;
     bottom: 25px;
     left: 6%;
-
     display: flex;
     gap: 25px;
-
     color: #aaa;
     font-size: 8px;
     font-weight: 700;
@@ -1001,7 +984,6 @@ tbody tr:last-child td {
     position: absolute;
     right: 28px;
     bottom: 23px;
-
     color: #aaa;
     font-size: 9px;
     letter-spacing: 2px;
@@ -1031,7 +1013,6 @@ tbody tr:last-child td {
 /* RESPONSIVE HERO */
 
 @media (max-width: 650px) {
-
     .welcome-banner {
         min-height: 420px;
         padding: 35px 23px;
@@ -1065,3 +1046,430 @@ tbody tr:last-child td {
     }
 }
 
+/* =================================
+   VELTRIX ACTION BUTTONS
+================================= */
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* ADD VEHICLE */
+
+.btn-add {
+    background: #e32636;
+    color: #fff;
+    border: 1px solid #e32636;
+    padding: 12px 22px;
+}
+
+.btn-add:hover {
+    background: #ff3445;
+    border-color: #ff3445;
+    box-shadow: 0 0 18px #e3263650;
+    transform: translateY(-2px);
+}
+
+/* UPDATE PRICE */
+
+.btn-edit {
+    background: #142630;
+    color: #42d5ff;
+    border: 1px solid #287c95;
+}
+
+.btn-edit:hover {
+    background: #1b3b49;
+    border-color: #42d5ff;
+    box-shadow: 0 0 12px #42d5ff35;
+}
+
+/* DELETE */
+
+.btn-delete {
+    background: #321a1d;
+    color: #ff737d;
+    border: 1px solid #8e3039;
+}
+
+.btn-delete:hover {
+    background: #4a2026;
+    border-color: #ff525e;
+    box-shadow: 0 0 12px #ff525e35;
+}
+
+/* VIEW */
+
+.btn-view {
+    background: #202329;
+    color: #e4e7ec;
+    border: 1px solid #555b65;
+}
+
+.btn-view:hover {
+    background: #303640;
+    border-color: #fff;
+}
+
+.action-btn:active {
+    transform: scale(0.96);
+}
+
+/* =================================
+   VELTRIX DARK FORM CONTROLS
+================================= */
+
+.vehicle-form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.vehicle-form input,
+.vehicle-form select,
+.inventory-toolbar input,
+.inventory-toolbar select,
+.price-edit-input {
+    width: 100%;
+    min-width: 0;
+    height: 43px;
+    padding: 0 14px;
+    background: #171717;
+    color: #f4f4f2;
+    border: 1px solid #333;
+    border-radius: 6px;
+    outline: none;
+    font-family: inherit;
+    font-size: 11px;
+    transition: .2s ease;
+    color-scheme: dark;
+}
+
+.vehicle-form input::placeholder,
+.inventory-toolbar input::placeholder {
+    color: #858585;
+    opacity: 1;
+}
+
+.vehicle-form input:focus,
+.vehicle-form select:focus,
+.inventory-toolbar input:focus,
+.inventory-toolbar select:focus,
+.price-edit-input:focus {
+    border-color: #e32636;
+    box-shadow: 0 0 0 3px #e3263620;
+    background: #1d1d1d;
+}
+
+.vehicle-form select,
+.inventory-toolbar select {
+    cursor: pointer;
+}
+
+.inventory-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.inventory-toolbar input {
+    max-width: 380px;
+}
+
+.inventory-toolbar select {
+    width: 175px;
+}
+
+/* =================================
+   VEHICLE ACTION BUTTONS
+================================= */
+
+.vehicle-actions,
+.edit-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.price-edit-input {
+    width: 145px;
+    height: 36px;
+    border-color: #287c95;
+}
+
+.btn-save,
+.btn-cancel {
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.btn-save {
+    background: #15382d;
+    border: 1px solid #28c994;
+    color: #56e4b3;
+}
+
+.btn-save:hover {
+    background: #205440;
+}
+
+.btn-cancel {
+    background: #292929;
+    border: 1px solid #555;
+    color: #ddd;
+}
+
+.btn-cancel:hover {
+    background: #3a3a3a;
+}
+
+/* =================================
+   VELTRIX DELETE CONFIRMATION MODAL
+================================= */
+
+.delete-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, .82);
+    backdrop-filter: blur(7px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.delete-modal.active {
+    display: flex;
+}
+
+.delete-modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 410px;
+    padding: 35px;
+    text-align: center;
+    background: #111;
+    border: 1px solid #393939;
+    border-radius: 12px;
+    box-shadow: 0 20px 70px #000;
+    animation: modalEnter .25s ease;
+}
+
+@keyframes modalEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-close {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    background: transparent;
+    border: 0;
+    color: #888;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    color: white;
+}
+
+.delete-icon {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #35191d;
+    border: 1px solid #8e3039;
+    color: #ff5964;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.delete-modal-content h2 {
+    color: #fff;
+    font-size: 24px;
+    margin: 12px 0;
+}
+
+.delete-modal-content p {
+    color: #999;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 12px 0 25px;
+}
+
+.delete-modal-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.delete-modal-actions button {
+    flex: 1;
+    padding: 13px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.modal-cancel {
+    background: #222;
+    border: 1px solid #444;
+    color: #ddd;
+}
+
+.modal-cancel:hover {
+    background: #333;
+}
+
+.modal-confirm {
+    background: #c92535;
+    border: 1px solid #e32636;
+    color: white;
+}
+
+.modal-confirm:hover {
+    background: #ed3445;
+    box-shadow: 0 0 15px #e3263640;
+}
+
+.modal-confirm:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* =================================
+   VELTRIX TOAST NOTIFICATIONS
+================================= */
+
+.toast-notification {
+    position: fixed;
+    top: 95px;
+    right: 25px;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 290px;
+    max-width: 380px;
+    padding: 17px 20px;
+    background: #151515;
+    border: 1px solid #28c994;
+    border-left: 4px solid #28c994;
+    border-radius: 9px;
+    box-shadow: 0 12px 35px #0009;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(30px);
+    transition: all .3s ease;
+}
+
+.toast-notification.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+}
+
+.toast-notification.error {
+    border-color: #e32636;
+    border-left-color: #e32636;
+}
+
+#toastIcon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #15382d;
+    color: #56e4b3;
+    font-weight: 800;
+}
+
+.toast-notification.error #toastIcon {
+    background: #35191d;
+    color: #ff737d;
+}
+
+#toastTitle {
+    display: block;
+    color: #fff;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+#toastMessage {
+    color: #999;
+    font-size: 11px;
+    margin: 0;
+}
+
+/* RESPONSIVE FORM AND NOTIFICATIONS */
+
+@media (max-width: 850px) {
+    .vehicle-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .vehicle-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .inventory-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .inventory-toolbar input,
+    .inventory-toolbar select {
+        max-width: none;
+        width: 100%;
+    }
+
+    .toast-notification {
+        left: 15px;
+        right: 15px;
+        top: 85px;
+        min-width: auto;
+    }
+
+    .delete-modal-content {
+        padding: 28px 22px;
+    }
+}

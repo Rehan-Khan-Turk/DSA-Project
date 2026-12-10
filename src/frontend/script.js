@@ -14,6 +14,15 @@ let database = {
     users: []
 };
 
+let editingVehicleID = null;
+let pendingDeleteVehicleID = null;
+let toastTimer = null;
+
+
+// =================================
+// SAFE DATA AND FORMATTING
+// =================================
+
 function safe(value) {
     if (value === null || value === undefined || value === "") {
         return "-";
@@ -28,7 +37,6 @@ function safe(value) {
     })[character]);
 }
 
-
 function formatCurrency(value) {
     const amount = Number(value);
 
@@ -37,13 +45,53 @@ function formatCurrency(value) {
     return "Rs. " + amount.toLocaleString("en-PK");
 }
 
-
 function messageRow(columns, message) {
     return `<tr><td colspan="${columns}" class="empty-message">${safe(message)}</td></tr>`;
 }
 
 
+// =================================
+// VELTRIX TOAST NOTIFICATIONS
+// =================================
+
+function showToast(message, type = "success") {
+
+    const toast = document.getElementById("toastNotification");
+    const icon = document.getElementById("toastIcon");
+    const title = document.getElementById("toastTitle");
+    const messageText = document.getElementById("toastMessage");
+
+    if (!toast || !icon || !title || !messageText) return;
+
+    clearTimeout(toastTimer);
+
+    toast.classList.remove("error");
+
+    if (type === "error") {
+        toast.classList.add("error");
+        icon.textContent = "!";
+        title.textContent = "Operation Failed";
+    } else {
+        icon.textContent = "✓";
+        title.textContent = "Success";
+    }
+
+    messageText.textContent = message;
+
+    toast.classList.add("show");
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3500);
+}
+
+
+// =================================
+// FETCH DATA
+// =================================
+
 async function fetchData(url) {
+
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -60,11 +108,18 @@ async function fetchData(url) {
 }
 
 
+// =================================
+// LOAD DASHBOARD
+// =================================
+
 async function loadDashboard() {
+
     const connectionStatus = document.getElementById("connectionStatus");
     const refreshBtn = document.getElementById("refreshBtn");
 
-    connectionStatus.textContent = "Connecting...";
+    if (connectionStatus) {
+        connectionStatus.textContent = "Connecting...";
+    }
 
     if (refreshBtn) {
         refreshBtn.disabled = true;
@@ -72,6 +127,7 @@ async function loadDashboard() {
     }
 
     try {
+
         const [
             customers,
             vehicles,
@@ -101,18 +157,34 @@ async function loadDashboard() {
         renderPayments();
         renderUsers();
 
-        connectionStatus.textContent = "Oracle Database Connected";
-        document.querySelector(".status-dot").style.background = "#28c994";
+        if (connectionStatus) {
+            connectionStatus.textContent = "Oracle Database Connected";
+        }
+
+        const statusDot = document.querySelector(".status-dot");
+
+        if (statusDot) {
+            statusDot.style.background = "#28c994";
+        }
 
     } catch (error) {
+
         console.error("API Error:", error);
 
-        connectionStatus.textContent = "Connection Failed";
-        document.querySelector(".status-dot").style.background = "#f05c5c";
+        if (connectionStatus) {
+            connectionStatus.textContent = "Connection Failed";
+        }
+
+        const statusDot = document.querySelector(".status-dot");
+
+        if (statusDot) {
+            statusDot.style.background = "#f05c5c";
+        }
 
         showErrorMessages();
 
     } finally {
+
         if (refreshBtn) {
             refreshBtn.disabled = false;
             refreshBtn.textContent = "↻ Refresh Data";
@@ -121,14 +193,18 @@ async function loadDashboard() {
 }
 
 
+// =================================
+// DASHBOARD
+// =================================
+
 function renderDashboard() {
+
     const { customers, vehicles, purchases, payments } = database;
 
     document.getElementById("totalCustomers").textContent = customers.length;
     document.getElementById("totalVehicles").textContent = vehicles.length;
     document.getElementById("totalPurchases").textContent = purchases.length;
     document.getElementById("totalPayments").textContent = payments.length;
-
 
     const recentCustomers = customers.slice(-5).reverse();
 
@@ -143,13 +219,19 @@ function renderDashboard() {
             `).join("")
             : messageRow(3, "No customers found.");
 
+    const available = vehicles.filter(
+        vehicle => vehicle.available === true
+    ).length;
 
-    const available = vehicles.filter(vehicle => vehicle.available === true).length;
     const sold = vehicles.length - available;
 
     document.getElementById("availableVehicles").textContent = available;
-    document.getElementById("availableLabel").textContent = `Available: ${available}`;
-    document.getElementById("soldLabel").textContent = `Sold: ${sold}`;
+
+    document.getElementById("availableLabel").textContent =
+        `Available: ${available}`;
+
+    document.getElementById("soldLabel").textContent =
+        `Sold: ${sold}`;
 
     const percentage = vehicles.length
         ? (available / vehicles.length) * 100
@@ -159,7 +241,13 @@ function renderDashboard() {
         `${percentage}%`;
 }
 
+
+// =================================
+// CUSTOMERS
+// =================================
+
 function renderCustomers() {
+
     const customers = database.customers;
 
     document.getElementById("customerCount").textContent =
@@ -180,55 +268,360 @@ function renderCustomers() {
             : messageRow(6, "No customers found.");
 }
 
+
+// =================================
+// VEHICLES / INVENTORY
+// =================================
+
 function renderVehicles() {
-    const vehicles = database.vehicles;
+
+    const searchInput = document.getElementById("vehicleSearch");
+    const filterInput = document.getElementById("vehicleFilter");
+
+    const searchTerm = searchInput
+        ? searchInput.value.trim().toLowerCase()
+        : "";
+
+    const filterValue = filterInput
+        ? filterInput.value
+        : "all";
+
+    const filteredVehicles = database.vehicles.filter(vehicle => {
+
+        const matchesSearch = [
+            vehicle.vehicleID,
+            vehicle.make,
+            vehicle.model,
+            vehicle.licensePlate
+        ].some(value =>
+            String(value ?? "").toLowerCase().includes(searchTerm)
+        );
+
+        const matchesFilter =
+            filterValue === "all" ||
+            (
+                filterValue === "available" &&
+                vehicle.available === true
+            ) ||
+            (
+                filterValue === "sold" &&
+                vehicle.available === false
+            );
+
+        return matchesSearch && matchesFilter;
+    });
 
     document.getElementById("vehicleCount").textContent =
-        `${vehicles.length} Records`;
+        `${filteredVehicles.length} Records`;
 
     document.getElementById("vehiclesTable").innerHTML =
-        vehicles.length
-            ? vehicles.map(vehicle => `
-                <tr>
-                    <td>${safe(vehicle.vehicleID)}</td>
-                    <td>${safe(vehicle.make)}</td>
-                    <td>${safe(vehicle.model)}</td>
-                    <td>${safe(vehicle.year)}</td>
-                    <td>${safe(vehicle.color)}</td>
-                    <td>${safe(vehicle.licensePlate)}</td>
-                    <td>${formatCurrency(vehicle.price)}</td>
-                    <td>
-                        <span class="status-badge ${
-                            vehicle.available ? "status-available" : "status-sold"
-                        }">
-                            ${vehicle.available ? "Available" : "Sold"}
-                        </span>
-                    </td>
-                    <td>
-                        <button class="refresh-btn"
-                        onclick="updateVehiclePrice(${vehicle.vehicleID}, ${vehicle.price})">
-                        Edit Price
-                        </button>
-                    </td>
-                </tr>
-            `).join("")
+        filteredVehicles.length
+
+            ? filteredVehicles.map(vehicle => {
+
+                const isEditing =
+                    String(editingVehicleID) === String(vehicle.vehicleID);
+
+                return `
+                    <tr>
+
+                        <td>${safe(vehicle.vehicleID)}</td>
+
+                        <td>${safe(vehicle.make)}</td>
+
+                        <td>${safe(vehicle.model)}</td>
+
+                        <td>${safe(vehicle.year)}</td>
+
+                        <td>${safe(vehicle.color)}</td>
+
+                        <td>${safe(vehicle.licensePlate)}</td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `
+                                        <input
+                                            type="number"
+                                            class="price-edit-input"
+                                            id="priceInput"
+                                            value="${Number(vehicle.price)}"
+                                            min="0"
+                                            step="0.01"
+                                            aria-label="New vehicle price"
+                                        >
+                                    `
+                                    : formatCurrency(vehicle.price)
+                            }
+                        </td>
+
+                        <td>
+
+                            <span class="status-badge ${
+                                vehicle.available
+                                    ? "status-available"
+                                    : "status-sold"
+                            }">
+
+                                ${vehicle.available ? "Available" : "Sold"}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            ${
+                                isEditing
+
+                                    ? `
+                                        <div class="edit-actions">
+
+                                            <button
+                                                type="button"
+                                                class="btn-save"
+                                                onclick="saveVehiclePrice(${Number(vehicle.vehicleID)})"
+                                            >
+                                                Save
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="btn-cancel"
+                                                onclick="cancelVehicleEdit()"
+                                            >
+                                                Cancel
+                                            </button>
+
+                                        </div>
+                                    `
+
+                                    : `
+                                        <div class="vehicle-actions">
+
+                                            <button
+                                                type="button"
+                                                class="action-btn btn-edit"
+                                                onclick="startVehicleEdit(${Number(vehicle.vehicleID)})"
+                                            >
+                                                Edit Price
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="action-btn btn-delete"
+                                                onclick="deleteVehicle(${Number(vehicle.vehicleID)})"
+                                            >
+                                                Delete
+                                            </button>
+
+                                        </div>
+                                    `
+                            }
+
+                        </td>
+
+                    </tr>
+                `;
+
+            }).join("")
+
             : messageRow(9, "No vehicles found.");
-            
-            const searchInput = document.getElementById("vehicleSearch");
-            const filterInput = document.getElementById("vehicleFilter");
-            
-            if (searchInput && !searchInput.dataset.bound) {
-                searchInput.addEventListener("input", renderVehicles);
-                searchInput.dataset.bound = "true";
-            }
-            
-            if (filterInput && !filterInput.dataset.bound) {
-                filterInput.addEventListener("change", renderVehicles);
-                filterInput.dataset.bound = "true";
-            }
 }
 
+
+// =================================
+// START INLINE PRICE EDIT
+// =================================
+
+function startVehicleEdit(vehicleID) {
+
+    editingVehicleID = vehicleID;
+
+    renderVehicles();
+
+    const priceInput = document.getElementById("priceInput");
+
+    if (priceInput) {
+        priceInput.focus();
+        priceInput.select();
+    }
+}
+
+
+// =================================
+// CANCEL PRICE EDIT
+// =================================
+
+function cancelVehicleEdit() {
+
+    editingVehicleID = null;
+
+    renderVehicles();
+}
+
+
+// =================================
+// SAVE UPDATED VEHICLE PRICE
+// =================================
+
+async function saveVehiclePrice(vehicleID) {
+
+    const priceInput = document.getElementById("priceInput");
+
+    if (!priceInput) return;
+
+    const newPrice = priceInput.value.trim();
+
+    const price = Number(newPrice);
+
+    if (
+        newPrice === "" ||
+        !Number.isFinite(price) ||
+        price < 0
+    ) {
+        showToast("Please enter a valid vehicle price.", "error");
+
+        priceInput.focus();
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API.vehicles}/${vehicleID}/price`,
+            {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    price: price
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Price could not be updated.");
+        }
+
+        editingVehicleID = null;
+
+        await loadDashboard();
+
+        showToast("Vehicle price updated successfully!");
+
+    } catch (error) {
+
+        console.error("Update Price Error:", error);
+
+        showToast(
+            "Could not update vehicle price. Check the backend.",
+            "error"
+        );
+    }
+}
+
+
+// =================================
+// DELETE VEHICLE - CUSTOM MODAL
+// =================================
+
+function deleteVehicle(vehicleID) {
+
+    pendingDeleteVehicleID = vehicleID;
+
+    document.getElementById("deleteMessage").textContent =
+        `You are about to delete Vehicle ID ${vehicleID}. This action cannot be undone.`;
+
+    const modal = document.getElementById("deleteModal");
+
+    modal.classList.add("active");
+
+    modal.setAttribute("aria-hidden", "false");
+}
+
+
+// =================================
+// CLOSE DELETE MODAL
+// =================================
+
+function closeDeleteModal() {
+
+    const modal = document.getElementById("deleteModal");
+
+    modal.classList.remove("active");
+
+    modal.setAttribute("aria-hidden", "true");
+
+    pendingDeleteVehicleID = null;
+}
+
+
+// =================================
+// CONFIRM VEHICLE DELETE
+// =================================
+
+async function confirmVehicleDelete() {
+
+    if (pendingDeleteVehicleID === null) return;
+
+    const vehicleID = pendingDeleteVehicleID;
+
+    const confirmButton = document.getElementById("confirmDeleteBtn");
+
+    confirmButton.disabled = true;
+
+    confirmButton.textContent = "Deleting...";
+
+    try {
+
+        const response = await fetch(
+            `${API.vehicles}/${vehicleID}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Vehicle could not be deleted.");
+        }
+
+        closeDeleteModal();
+
+        editingVehicleID = null;
+
+        await loadDashboard();
+
+        showToast("Vehicle deleted successfully!");
+
+    } catch (error) {
+
+        console.error("Delete Vehicle Error:", error);
+
+        showToast(
+            "Could not delete vehicle. Check the backend.",
+            "error"
+        );
+
+    } finally {
+
+        confirmButton.disabled = false;
+
+        confirmButton.textContent = "Delete Vehicle";
+    }
+}
+
+
+// =================================
+// PURCHASES
+// =================================
+
 function renderPurchases() {
+
     const purchases = database.purchases;
 
     document.getElementById("purchaseCount").textContent =
@@ -236,6 +629,7 @@ function renderPurchases() {
 
     document.getElementById("purchasesTable").innerHTML =
         purchases.length
+
             ? purchases.map(purchase => `
                 <tr>
                     <td>${safe(purchase.purchaseID)}</td>
@@ -245,10 +639,17 @@ function renderPurchases() {
                     <td>${formatCurrency(purchase.amount)}</td>
                 </tr>
             `).join("")
+
             : messageRow(5, "No purchases found.");
 }
 
+
+// =================================
+// PAYMENTS
+// =================================
+
 function renderPayments() {
+
     const payments = database.payments;
 
     document.getElementById("paymentCount").textContent =
@@ -256,35 +657,63 @@ function renderPayments() {
 
     document.getElementById("paymentsTable").innerHTML =
         payments.length
+
             ? payments.map(payment => {
-                const status = String(payment.paymentStatus || "Pending").toLowerCase();
+
+                const status = String(
+                    payment.paymentStatus || "Pending"
+                ).toLowerCase();
 
                 let statusClass = "status-pending";
 
-                if (status === "paid") statusClass = "status-paid";
-                if (status === "partial") statusClass = "status-partial";
+                if (status === "paid") {
+                    statusClass = "status-paid";
+                }
+
+                if (status === "partial") {
+                    statusClass = "status-partial";
+                }
 
                 return `
                     <tr>
+
                         <td>${safe(payment.paymentId)}</td>
+
                         <td>${safe(payment.purchaseId)}</td>
+
                         <td>${safe(payment.customerName)}</td>
+
                         <td>${formatCurrency(payment.totalAmount)}</td>
+
                         <td>${formatCurrency(payment.amountPaid)}</td>
+
                         <td>${formatCurrency(payment.remainingBalance)}</td>
+
                         <td>${safe(payment.paymentMethod)}</td>
+
                         <td>
+
                             <span class="status-badge ${statusClass}">
                                 ${safe(payment.paymentStatus)}
                             </span>
+
                         </td>
+
                     </tr>
                 `;
+
             }).join("")
+
             : messageRow(8, "No payments found.");
 }
 
+
+// =================================
+// USERS
+// =================================
+
 function renderUsers() {
+
     const users = database.users;
 
     document.getElementById("userCount").textContent =
@@ -292,27 +721,49 @@ function renderUsers() {
 
     document.getElementById("usersTable").innerHTML =
         users.length
+
             ? users.map(user => `
                 <tr>
+
                     <td>${safe(user.userID)}</td>
+
                     <td>${safe(user.username)}</td>
+
                     <td>${safe(user.name)}</td>
+
                     <td>${safe(user.email)}</td>
+
                     <td>${safe(user.phone)}</td>
+
                     <td>${safe(user.role)}</td>
+
                     <td>
+
                         <span class="status-badge ${
-                            user.active ? "status-active" : "status-inactive"
+                            user.active
+                                ? "status-active"
+                                : "status-inactive"
                         }">
+
                             ${user.active ? "Active" : "Inactive"}
+
                         </span>
+
                     </td>
+
                 </tr>
             `).join("")
+
             : messageRow(7, "No users found.");
 }
 
+
+// =================================
+// ERROR MESSAGES
+// =================================
+
 function showErrorMessages() {
+
     document.getElementById("recentCustomers").innerHTML =
         messageRow(3, "Unable to load customers.");
 
@@ -332,22 +783,33 @@ function showErrorMessages() {
         messageRow(7, "Unable to load users.");
 }
 
+
+// =================================
+// NAVIGATION
+// =================================
+
 document.querySelectorAll(".nav-link").forEach(link => {
+
     link.addEventListener("click", event => {
+
         event.preventDefault();
 
-        const sectionName = link.dataset.section;
-        showSection(sectionName);
+        showSection(link.dataset.section);
     });
 });
 
+
 document.querySelectorAll("[data-go]").forEach(button => {
+
     button.addEventListener("click", () => {
+
         showSection(button.dataset.go);
     });
 });
 
+
 function showSection(sectionName) {
+
     document.querySelectorAll(".content-section").forEach(section => {
         section.classList.remove("active");
     });
@@ -357,6 +819,7 @@ function showSection(sectionName) {
     });
 
     const selectedSection = document.getElementById(sectionName);
+
     const selectedLink = document.querySelector(
         `.nav-link[data-section="${sectionName}"]`
     );
@@ -364,102 +827,135 @@ function showSection(sectionName) {
     if (!selectedSection || !selectedLink) return;
 
     selectedSection.classList.add("active");
+
     selectedLink.classList.add("active");
-
-    const titles = {
-        dashboard: ["Dashboard", "Welcome to your car management system."],
-        customers: ["Customers", "View all registered customers."],
-        vehicles: ["Vehicles", "Manage your vehicle inventory."],
-        purchases: ["Purchases", "View all vehicle purchases."],
-        payments: ["Payments", "Manage payment records."],
-        users: ["Users", "View registered system users."]
-    };
-
-    document.getElementById("pageTitle").textContent =
-        titles[sectionName][0];
-
-    document.getElementById("pageSubtitle").textContent =
-        titles[sectionName][1];
 }
 
-document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
 
-loadDashboard();
+// =================================
+// REFRESH BUTTON
+// =================================
 
-// ADD VEHICLE TO DATABASE
+document.getElementById("refreshBtn").addEventListener(
+    "click",
+    loadDashboard
+);
 
-document.getElementById("addVehicleForm").addEventListener("submit", async function (event) {
-    event.preventDefault();
 
-    const vehicle = {
-        vehicleID: Number(document.getElementById("vehicleID").value),
-        make: document.getElementById("vehicleMake").value.trim(),
-        model: document.getElementById("vehicleModel").value.trim(),
-        year: Number(document.getElementById("vehicleYear").value),
-        color: document.getElementById("vehicleColor").value.trim(),
-        licensePlate: document.getElementById("vehiclePlate").value.trim(),
-        price: Number(document.getElementById("vehiclePrice").value),
-        available: document.getElementById("vehicleAvailable").value === "true"
-    };
+// =================================
+// SEARCH AND FILTER
+// =================================
 
-    try {
-        const response = await fetch(API.vehicles, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(vehicle)
-        });
+document.getElementById("vehicleSearch").addEventListener(
+    "input",
+    renderVehicles
+);
 
-        if (!response.ok) {
-            throw new Error("Vehicle could not be added.");
+document.getElementById("vehicleFilter").addEventListener(
+    "change",
+    renderVehicles
+);
+
+
+// =================================
+// CLOSE MODAL ON BACKGROUND CLICK
+// =================================
+
+document.getElementById("deleteModal").addEventListener(
+    "click",
+    event => {
+
+        if (event.target.id === "deleteModal") {
+            closeDeleteModal();
         }
+    }
+);
 
-        alert("Vehicle added successfully!");
 
-        this.reset();
+// CLOSE MODAL WITH ESCAPE KEY
 
-        await loadDashboard();
+document.addEventListener("keydown", event => {
 
-    } catch (error) {
-        console.error("Add Vehicle Error:", error);
-        alert("Error adding vehicle. Check backend and console.");
+    if (event.key === "Escape") {
+        closeDeleteModal();
     }
 });
-// UPDATE VEHICLE PRICE
 
-async function updateVehiclePrice(vehicleID, currentPrice) {
 
-    const newPrice = prompt("Enter new vehicle price:", currentPrice);
+// =================================
+// ADD VEHICLE TO DATABASE
+// =================================
 
-    if (newPrice === null) return;
+document.getElementById("addVehicleForm").addEventListener(
+    "submit",
+    async function (event) {
 
-    const price = Number(newPrice);
+        event.preventDefault();
 
-    if (newPrice.trim() === "" || !Number.isFinite(price) || price < 0) {
-        alert("Please enter a valid price.");
-        return;
-    }
+        const vehicle = {
 
-    try {
-        const response = await fetch(`${API.vehicles}/${vehicleID}/price`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ price: price })
-        });
+            vehicleID: Number(
+                document.getElementById("vehicleID").value
+            ),
 
-        if (!response.ok) {
-            throw new Error("Price could not be updated.");
+            make: document.getElementById("vehicleMake").value.trim(),
+
+            model: document.getElementById("vehicleModel").value.trim(),
+
+            year: Number(
+                document.getElementById("vehicleYear").value
+            ),
+
+            color: document.getElementById("vehicleColor").value.trim(),
+
+            licensePlate: document.getElementById("vehiclePlate").value.trim(),
+
+            price: Number(
+                document.getElementById("vehiclePrice").value
+            ),
+
+            available:
+                document.getElementById("vehicleAvailable").value === "true"
+        };
+
+        try {
+
+            const response = await fetch(API.vehicles, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(vehicle)
+            });
+
+            if (!response.ok) {
+                throw new Error("Vehicle could not be added.");
+            }
+
+            this.reset();
+
+            await loadDashboard();
+
+            showToast("Vehicle added successfully!");
+
+        } catch (error) {
+
+            console.error("Add Vehicle Error:", error);
+
+            showToast(
+                "Could not add vehicle. Check the backend.",
+                "error"
+            );
         }
-
-        alert("Vehicle price updated successfully!");
-
-        await loadDashboard();
-
-    } catch (error) {
-        console.error("Update Price Error:", error);
-        alert("Error updating price. Check backend and console.");
     }
-}
+);
+
+
+// =================================
+// INITIAL LOAD
+// =================================
+
+loadDashboard();

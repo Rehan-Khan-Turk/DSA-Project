@@ -1,4 +1,3 @@
-
 package src.database;
 
 import src.Models.Vehicle;
@@ -53,7 +52,8 @@ public class VehicleDB {
                 throw new RuntimeException("Database connection unavailable.");
             }
 
-            try (PreparedStatement ps = con.prepareStatement(sql);ResultSet rs = ps.executeQuery()) {
+            try (PreparedStatement ps = con.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
 
