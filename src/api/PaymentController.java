@@ -1,4 +1,6 @@
+
 package src.api;
+
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import src.database.PaymentDB;
@@ -7,6 +9,7 @@ import src.Models.payment;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
+
 @RestController
 @RequestMapping("/api/payments")
 @CrossOrigin(origins = "*")
@@ -73,8 +76,11 @@ public class PaymentController {
 
         boolean result = paymentDB.updatePayment(
                 id,
+                request.getCustomerName(),
+                request.getTotalAmount(),
                 request.getAmountPaid(),
-                request.getPaymentMethod()
+                request.getPaymentMethod(),
+                request.getPaymentDate()
         );
 
         if (result) {
@@ -82,7 +88,7 @@ public class PaymentController {
         }
 
         return ResponseEntity.badRequest().body(
-                "Payment not found or amount exceeds total amount."
+                "Payment not found or invalid payment details."
         );
     }
 
@@ -167,8 +173,27 @@ public class PaymentController {
 
     public static class PaymentUpdateRequest {
 
+        private String customerName;
+        private double totalAmount;
         private double amountPaid;
         private String paymentMethod;
+        private LocalDate paymentDate;
+
+        public String getCustomerName() {
+            return customerName;
+        }
+
+        public void setCustomerName(String customerName) {
+            this.customerName = customerName;
+        }
+
+        public double getTotalAmount() {
+            return totalAmount;
+        }
+
+        public void setTotalAmount(double totalAmount) {
+            this.totalAmount = totalAmount;
+        }
 
         public double getAmountPaid() {
             return amountPaid;
@@ -184,6 +209,14 @@ public class PaymentController {
 
         public void setPaymentMethod(String paymentMethod) {
             this.paymentMethod = paymentMethod;
+        }
+
+        public LocalDate getPaymentDate() {
+            return paymentDate;
+        }
+
+        public void setPaymentDate(LocalDate paymentDate) {
+            this.paymentDate = paymentDate;
         }
     }
 

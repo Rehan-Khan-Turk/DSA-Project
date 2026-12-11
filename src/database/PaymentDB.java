@@ -19,6 +19,14 @@ public class PaymentDB {
                 "AMOUNTPAID, PAYMENTMETHOD, PAYMENTDATE) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
+        validatePayment(
+                p.getCustomerName(),
+                p.getTotalAmount(),
+                p.getAmountPaid(),
+                p.getPaymentMethod(),
+                p.getPaymentDate()
+        );
+
         try (Connection con = DBConnection.getConnection()) {
 
             if (con == null) {
@@ -46,7 +54,8 @@ public class PaymentDB {
     public List<payment> viewAllPayments() {
 
         List<payment> payments = new ArrayList<>();
-        String sql = "SELECT * FROM PAYMENTS";
+
+        String sql = "SELECT * FROM PAYMENTS ORDER BY PAYMENTID";
 
         try (Connection con = DBConnection.getConnection()) {
 
@@ -118,21 +127,29 @@ public class PaymentDB {
         return null;
     }
 
-    public boolean updatePayment(int paymentID, double amountPaid, String paymentMethod) {
+    public boolean updatePayment(
+            int paymentID,
+            String customerName,
+            double totalAmount,
+            double amountPaid,
+            String paymentMethod,
+            java.time.LocalDate paymentDate) {
 
-        if (!Double.isFinite(amountPaid) || amountPaid < 0) {
-            throw new IllegalArgumentException("Invalid amount paid.");
-        }
+        validatePayment(
+                customerName,
+                totalAmount,
+                amountPaid,
+                paymentMethod,
+                paymentDate
+        );
 
-        if (paymentMethod == null ||
-                !(paymentMethod.equalsIgnoreCase("Cash") ||
-                  paymentMethod.equalsIgnoreCase("Bank Transfer"))) {
-            throw new IllegalArgumentException("Payment method must be Cash or Bank Transfer.");
-        }
-
-        String sql = "UPDATE PAYMENTS " +
-                "SET AMOUNTPAID = ?, PAYMENTMETHOD = ? " +
-                "WHERE PAYMENTID = ? AND ? <= TOTALAMOUNT";
+        String sql = "UPDATE PAYMENTS SET " +
+                "CUSTOMERNAME = ?, " +
+                "TOTALAMOUNT = ?, " +
+                "AMOUNTPAID = ?, " +
+                "PAYMENTMETHOD = ?, " +
+                "PAYMENTDATE = ? " +
+                "WHERE PAYMENTID = ?";
 
         try (Connection con = DBConnection.getConnection()) {
 
@@ -142,10 +159,12 @@ public class PaymentDB {
 
             try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-                ps.setDouble(1, amountPaid);
-                ps.setString(2, paymentMethod);
-                ps.setInt(3, paymentID);
-                ps.setDouble(4, amountPaid);
+                ps.setString(1, customerName);
+                ps.setDouble(2, totalAmount);
+                ps.setDouble(3, amountPaid);
+                ps.setString(4, paymentMethod);
+                ps.setDate(5, Date.valueOf(paymentDate));
+                ps.setInt(6, paymentID);
 
                 return ps.executeUpdate() > 0;
             }
@@ -168,11 +187,48 @@ public class PaymentDB {
             try (PreparedStatement ps = con.prepareStatement(sql)) {
 
                 ps.setInt(1, paymentID);
+
                 return ps.executeUpdate() > 0;
             }
 
         } catch (SQLException e) {
             throw new RuntimeException("Error deleting payment: " + e.getMessage(), e);
+        }
+    }
+
+    private void validatePayment(
+            String customerName,
+            double totalAmount,
+            double amountPaid,
+            String paymentMethod,
+            java.time.LocalDate paymentDate) {
+
+        if (customerName == null || customerName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Customer name cannot be empty.");
+        }
+
+        if (!Double.isFinite(totalAmount) || totalAmount <= 0) {
+            throw new IllegalArgumentException("Total amount must be greater than zero.");
+        }
+
+        if (!Double.isFinite(amountPaid) ||
+                amountPaid < 0 ||
+                amountPaid > totalAmount) {
+            throw new IllegalArgumentException(
+                    "Amount paid must be between zero and total amount."
+            );
+        }
+
+        if (paymentMethod == null ||
+                !(paymentMethod.equalsIgnoreCase("Cash") ||
+                paymentMethod.equalsIgnoreCase("Bank Transfer"))) {
+            throw new IllegalArgumentException(
+                    "Payment method must be Cash or Bank Transfer."
+            );
+        }
+
+        if (paymentDate == null) {
+            throw new IllegalArgumentException("Payment date cannot be empty.");
         }
     }
 }
