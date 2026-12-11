@@ -1511,3 +1511,408 @@ tbody tr:last-child td {
 .vehicle-actions .action-btn {
     white-space: nowrap;
 }
+
+/* =========================================
+   VELTRIX MOTORS - ADMIN LOGIN PAGE
+   Added without changing existing CSS
+========================================= */
+
+/* LOGIN SCREEN */
+
+.login-screen {
+    min-height: 100vh;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    background: #090909;
+    overflow: hidden;
+}
+
+.login-card {
+    min-height: 100vh;
+    padding: 65px clamp(30px, 7vw, 105px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #101010;
+    position: relative;
+    z-index: 2;
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 75px;
+}
+
+.login-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.login-brand strong {
+    display: block;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.login-brand small {
+    display: block;
+    margin-top: 4px;
+    color: var(--red);
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.login-eyebrow {
+    color: #e75a64;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 17px;
+}
+
+.login-card h1 {
+    color: #fff;
+    font-size: clamp(36px, 4vw, 53px);
+    font-weight: 900;
+    letter-spacing: -2px;
+    margin-bottom: 13px;
+}
+
+.login-description {
+    color: #888;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-bottom: 38px;
+    max-width: 350px;
+}
+
+/* LOGIN FORM */
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 410px;
+}
+
+.login-form label {
+    color: #aaa;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 11px;
+}
+
+.login-form input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    margin-bottom: 25px;
+    background: #181818;
+    border: 1px solid #303030;
+    outline: none;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    transition: 0.25s ease;
+}
+
+.login-form input::placeholder {
+    color: #666;
+}
+
+.login-form input:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(227, 38, 54, 0.1);
+}
+
+.login-form button {
+    width: 100%;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    margin-top: 8px;
+    background: var(--red);
+    border: 1px solid var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    transition: 0.25s ease;
+}
+
+.login-form button span {
+    font-size: 17px;
+}
+
+.login-form button:hover {
+    background: #ff3445;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(227, 38, 54, 0.2);
+}
+
+.login-form button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+.login-error {
+    min-height: 18px;
+    color: #ff626c;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.login-foot {
+    max-width: 410px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 55px;
+    padding-top: 20px;
+    border-top: 1px solid #292929;
+    color: #666;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* LOGIN VISUAL PANEL */
+
+.login-visual {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 60px;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(0, 0, 0, 0.78),
+            rgba(0, 0, 0, 0.25)
+        ),
+        linear-gradient(
+            0deg,
+            rgba(0, 0, 0, 0.75),
+            transparent 65%
+        ),
+        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2000&q=90")
+        center / cover no-repeat;
+}
+
+.login-visual::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-left: 1px solid #292929;
+    background: linear-gradient(
+        135deg,
+        transparent 55%,
+        rgba(227, 38, 54, 0.12)
+    );
+}
+
+.login-visual-copy {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 600px;
+}
+
+.login-visual-copy > span {
+    color: #ed6872;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.login-visual-copy h2 {
+    margin: 25px 0 20px;
+    color: #fff;
+    font-size: clamp(48px, 6vw, 85px);
+    line-height: 0.98;
+    font-weight: 900;
+    letter-spacing: -4px;
+}
+
+.login-visual-copy h2 strong {
+    color: var(--red);
+}
+
+.login-visual-copy p {
+    color: #ccc;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.login-visual-mark {
+    position: absolute;
+    right: 35px;
+    bottom: 30px;
+    z-index: 1;
+    color: #aaa;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+/* LOGIN RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+    .login-screen {
+        grid-template-columns: 1fr;
+    }
+
+    .login-card {
+        min-height: 100vh;
+        padding: 50px clamp(25px, 10vw, 100px);
+    }
+
+    .login-brand {
+        margin-bottom: 55px;
+    }
+
+    .login-visual {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .login-card {
+        padding: 35px 25px;
+    }
+
+    .login-brand {
+        margin-bottom: 55px;
+    }
+
+    .login-card h1 {
+        font-size: 38px;
+    }
+
+    .login-foot {
+        flex-direction: column;
+        line-height: 1.8;
+    }
+}
+
+/* AUTHENTICATION VISIBILITY */
+
+#appContainer {
+    display: none;
+}
+
+#appContainer.authenticated {
+    display: block;
+}
+
+.login-screen.hidden {
+    display: none;
+}
+
+/* LOGOUT BUTTON */
+
+.logout-btn {
+    padding: 10px 14px;
+    background: #241113;
+    border: 1px solid #57232a;
+    color: #ff858c;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: 0.2s ease;
+}
+
+.logout-btn:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+}
+
+
+/* ============================================
+   CUSTOMER MANAGEMENT - VELTRIX DESIGN
+============================================ */
+
+.management-form {
+    width: 100%;
+}
+
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.management-grid input,
+.management-edit-input {
+    width: 100%;
+    min-width: 0;
+    height: 43px;
+    padding: 0 13px;
+    background: #171717;
+    color: #f4f4f2;
+    border: 1px solid #333;
+    border-radius: 6px;
+    outline: none;
+    font-family: inherit;
+    font-size: 11px;
+    color-scheme: dark;
+    transition: .2s ease;
+}
+
+.management-grid input:focus,
+.management-edit-input:focus {
+    border-color: #e32636;
+    box-shadow: 0 0 0 3px #e3263620;
+}
+
+.management-grid input::placeholder {
+    color: #858585;
+}
+
+.management-toolbar {
+    margin-bottom: 18px;
+}
+
+.management-toolbar input {
+    width: 100%;
+    max-width: 450px;
+}
+
+.management-edit-input {
+    min-width: 130px;
+    height: 35px;
+}
+
+.customer-form-panel {
+    margin-bottom: 18px;
+}
+
+@media (max-width: 850px) {
+    .management-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .management-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .management-toolbar input {
+        max-width: none;
+    }
+}

@@ -1,4 +1,6 @@
+
 package src.database;
+
 import src.Models.customer;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -6,7 +8,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+
 public class CustomerDB {
+
     public boolean addCustomer(customer c) {
 
         String sql = "INSERT INTO CAR_CUSTOMERS " +
@@ -48,7 +52,8 @@ public class CustomerDB {
                 throw new RuntimeException("Database connection unavailable.");
             }
 
-            try (PreparedStatement ps = con.prepareStatement(sql);ResultSet rs = ps.executeQuery()) {
+            try (PreparedStatement ps = con.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
 
@@ -108,14 +113,18 @@ public class CustomerDB {
 
         return null;
     }
+
+    // UPDATED CUSTOMER METHOD
     public boolean updateCustomer(
             int customerID,
+            String name,
             String phone,
             String email,
-            String address) {
+            String address,
+            String cnic) {
 
         String sql = "UPDATE CAR_CUSTOMERS " +
-                "SET PHONE = ?, EMAIL = ?, ADDRESS = ? " +
+                "SET NAME = ?, PHONE = ?, EMAIL = ?, ADDRESS = ?, CNIC = ? " +
                 "WHERE CUSTOMERID = ?";
 
         try (Connection con = DBConnection.getConnection()) {
@@ -126,10 +135,12 @@ public class CustomerDB {
 
             try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-                ps.setString(1, phone);
-                ps.setString(2, email);
-                ps.setString(3, address);
-                ps.setInt(4, customerID);
+                ps.setString(1, name);
+                ps.setString(2, phone);
+                ps.setString(3, email);
+                ps.setString(4, address);
+                ps.setString(5, cnic);
+                ps.setInt(6, customerID);
 
                 return ps.executeUpdate() > 0;
             }
@@ -154,6 +165,7 @@ public class CustomerDB {
                 ps.setInt(1, customerID);
                 return ps.executeUpdate() > 0;
             }
+
         } catch (SQLException e) {
             throw new RuntimeException("Error deleting customer: " + e.getMessage(), e);
         }

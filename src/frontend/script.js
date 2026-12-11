@@ -1,3 +1,4 @@
+
 const API = {
     customers: "http://localhost:8080/api/customers",
     vehicles: "http://localhost:8080/api/vehicles",
@@ -5,6 +6,218 @@ const API = {
     payments: "http://localhost:8080/api/payments",
     users: "http://localhost:8080/api/users"
 };
+
+// =================================
+// AUTHENTICATION & SESSION
+// =================================
+
+let sessionToken = sessionStorage.getItem("veltrixToken");
+let loggedInUser = null;
+
+function showLogin() {
+    sessionToken = null;
+    loggedInUser = null;
+
+    sessionStorage.removeItem("veltrixToken");
+
+    document.getElementById("loginScreen").style.display = "grid";
+    document.getElementById("appContainer").style.display = "none";
+
+    const error = document.getElementById("loginError");
+    if (error) error.textContent = "";
+
+    const password = document.getElementById("loginPassword");
+    if (password) password.value = "";
+}
+
+function showAdminDashboard(user) {
+    loggedInUser = user;
+
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("appContainer").style.display = "block";
+
+    document.getElementById("profileName").textContent =
+        user.name || user.username || "Administrator";
+
+    document.getElementById("profileRole").textContent =
+        user.role || "Admin";
+}
+
+async function authFetch(url, options = {}) {
+    if (!sessionToken) {
+        showLogin();
+        throw new Error("Session token missing. Please login again.");
+    }
+
+    const headers = {
+        ...(options.headers || {}),
+        "X-Session-Token": sessionToken
+    };
+
+    const response = await fetch(url, {
+        ...options,
+        headers
+    });
+
+    if (response.status === 401) {
+        showLogin();
+        throw new Error("Session expired. Please login again.");
+    }
+
+    if (response.status === 403) {
+        throw new Error("You do not have permission to perform this action.");
+    }
+
+    return response;
+}
+
+// =================================
+// ADMIN LOGIN
+// =================================
+
+document.getElementById("loginForm").addEventListener(
+    "submit",
+    async function(event) {
+        event.preventDefault();
+
+        const usernameOrEmail =
+            document.getElementById("loginUsername").value.trim();
+
+        const password =
+            document.getElementById("loginPassword").value;
+
+        const errorMessage =
+            document.getElementById("loginError");
+
+        const loginButton =
+            document.getElementById("loginButton");
+
+        errorMessage.textContent = "";
+        loginButton.disabled = true;
+        loginButton.textContent = "AUTHENTICATING...";
+
+        let newToken = null;
+
+        try {
+            const response = await fetch(`${API.users}/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    usernameOrEmail,
+                    password
+                })
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error("Server returned an invalid login response.");
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Invalid username or password."
+                );
+            }
+
+            if (!result.token || !result.user) {
+                throw new Error(
+                    "Login response is missing the token or user details."
+                );
+            }
+
+            newToken = result.token;
+
+            if (
+                String(result.user.role || "").toLowerCase() !== "admin"
+            ) {
+                throw new Error(
+                    "Access denied. An Admin account is required."
+                );
+            }
+
+            sessionToken = result.token;
+
+            sessionStorage.setItem(
+                "veltrixToken",
+                sessionToken
+            );
+
+            showAdminDashboard(result.user);
+
+            await loadDashboard();
+
+        } catch (error) {
+            console.error("Login Error:", error);
+
+            if (newToken) {
+                try {
+                    await fetch(`${API.users}/logout`, {
+                        method: "POST",
+                        headers: {
+                            "X-Session-Token": newToken
+                        }
+                    });
+                } catch (logoutError) {
+                    console.error(
+                        "Login cleanup error:",
+                        logoutError
+                    );
+                }
+            }
+
+            showLogin();
+
+            errorMessage.textContent =
+                error.message || "Login failed. Please try again.";
+
+        } finally {
+            loginButton.disabled = false;
+            loginButton.innerHTML = 'SIGN IN <span>↗</span>';
+        }
+    }
+);
+
+// =================================
+// ADMIN LOGOUT
+// =================================
+
+document.getElementById("logoutBtn").addEventListener(
+    "click",
+    async function() {
+
+        const tokenToLogout = sessionToken;
+
+        try {
+            if (tokenToLogout) {
+                await fetch(`${API.users}/logout`, {
+                    method: "POST",
+                    headers: {
+                        "X-Session-Token": tokenToLogout
+                    }
+                });
+            }
+
+        } catch (error) {
+            console.error("Logout Error:", error);
+
+        } finally {
+            showLogin();
+
+            showToast(
+                "You have been logged out successfully."
+            );
+        }
+    }
+);
+
+// =================================
+// DATABASE
+// =================================
 
 let database = {
     customers: [],
@@ -91,7 +304,7 @@ function showToast(message, type = "success") {
 
 async function fetchData(url) {
 
-    const response = await fetch(url);
+    const response = await authFetch(url);
 
     if (!response.ok) {
         throw new Error(`Request failed: ${response.status}`);
@@ -489,7 +702,7 @@ async function saveVehiclePrice(vehicleID) {
 
     try {
 
-        const response = await fetch(
+        const response = await authFetch(
             `${API.vehicles}/${vehicleID}/price`,
             {
                 method: "PUT",
@@ -534,7 +747,7 @@ async function updateVehicleAvailability(vehicleID, available) {
 
     try {
 
-        const response = await fetch(
+        const response = await authFetch(
             `${API.vehicles}/${vehicleID}/availability`,
             {
                 method: "PUT",
@@ -617,7 +830,7 @@ async function confirmVehicleDelete() {
 
     try {
 
-        const response = await fetch(
+        const response = await authFetch(
             `${API.vehicles}/${vehicleID}`,
             {
                 method: "DELETE"
@@ -892,7 +1105,7 @@ document.addEventListener("keydown", event => {
 
 document.getElementById("addVehicleForm").addEventListener(
     "submit",
-    async function (event) {
+    async function(event) {
 
         event.preventDefault();
 
@@ -924,7 +1137,7 @@ document.getElementById("addVehicleForm").addEventListener(
 
         try {
 
-            const response = await fetch(API.vehicles, {
+            const response = await authFetch(API.vehicles, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -956,7 +1169,758 @@ document.getElementById("addVehicleForm").addEventListener(
 
 
 // =================================
-// INITIAL LOAD
+// INITIAL APPLICATION STARTUP
 // =================================
 
-loadDashboard();
+function initializeApplication() {
+
+    const savedToken = sessionStorage.getItem("veltrixToken");
+
+    if (savedToken) {
+
+        sessionToken = savedToken;
+
+        showAdminDashboard({
+            name: "Administrator",
+            username: "admin",
+            role: "Admin"
+        });
+
+        loadDashboard();
+
+    } else {
+
+        showLogin();
+    }
+}
+
+initializeApplication();
+
+
+(function addCustomerManagement() {
+    const customerTable = document.getElementById("customersTable");
+
+    if (!customerTable) return;
+
+    const tableWrapper =
+        customerTable.closest(".table-wrapper") ||
+        customerTable.parentElement;
+
+    const toolbar = document.createElement("div");
+    toolbar.id = "customerManagementToolbar";
+    toolbar.className = "customer-management-toolbar";
+
+    toolbar.innerHTML = `
+        <input
+            id="customerManagementSearch"
+            type="search"
+            placeholder="Search customers..."
+            aria-label="Search customers"
+        >
+
+        <button type="button" id="showCustomerFormBtn">
+            + Add Customer
+        </button>
+    `;
+
+    const form = document.createElement("form");
+    form.id = "customerManagementForm";
+    form.hidden = true;
+
+    form.innerHTML = `
+        <h3>Add New Customer</h3>
+
+        <div class="customer-form-grid">
+            <label>Customer ID
+                <input type="number" id="newCustomerId" min="1" required>
+            </label>
+
+            <label>Full Name
+                <input type="text" id="newCustomerName" required>
+            </label>
+
+            <label>Phone
+                <input type="text" id="newCustomerPhone"
+                    maxlength="11" pattern="[0-9]{11}" required>
+            </label>
+
+            <label>Email
+                <input type="email" id="newCustomerEmail" required>
+            </label>
+
+            <label>Address
+                <input type="text" id="newCustomerAddress" required>
+            </label>
+
+            <label>CNIC
+                <input type="text" id="newCustomerCnic"
+                    maxlength="15" placeholder="12345-1234567-1"
+                    pattern="[0-9]{5}-[0-9]{7}-[0-9]" required>
+            </label>
+        </div>
+
+        <div class="customer-form-actions">
+            <button type="submit">Save Customer</button>
+            <button type="button" id="cancelCustomerFormBtn">Cancel</button>
+        </div>
+    `;
+
+    tableWrapper.parentNode.insertBefore(toolbar, tableWrapper);
+    tableWrapper.parentNode.insertBefore(form, tableWrapper);
+
+    document.getElementById("showCustomerFormBtn")
+        .addEventListener("click", () => {
+            form.hidden = false;
+            document.getElementById("newCustomerId").focus();
+        });
+
+    document.getElementById("cancelCustomerFormBtn")
+        .addEventListener("click", () => {
+            form.reset();
+            form.hidden = true;
+        });
+
+    document.getElementById("customerManagementSearch")
+        .addEventListener("input", renderCustomers);
+
+    const headerRow = customerTable
+        .closest("table")
+        ?.querySelector("thead tr");
+
+    if (headerRow &&
+        !headerRow.querySelector(".customer-actions-heading")) {
+        const heading = document.createElement("th");
+        heading.className = "customer-actions-heading";
+        heading.textContent = "ACTIONS";
+        headerRow.appendChild(heading);
+    }
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const customer = {
+            customerid: Number(document.getElementById("newCustomerId").value),
+            name: document.getElementById("newCustomerName").value.trim(),
+            phone: document.getElementById("newCustomerPhone").value.trim(),
+            email: document.getElementById("newCustomerEmail").value.trim(),
+            address: document.getElementById("newCustomerAddress").value.trim(),
+            cnic: document.getElementById("newCustomerCnic").value.trim()
+        };
+
+        if (!Number.isInteger(customer.customerid) ||
+            customer.customerid <= 0) {
+            showToast("Enter a valid Customer ID.", "error");
+            return;
+        }
+
+        try {
+            const response = await authFetch(API.customers, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(customer)
+            });
+
+            if (!response.ok) {
+                const error = await response.text();
+                throw new Error(error || "Customer could not be added.");
+            }
+
+            form.reset();
+            form.hidden = true;
+
+            await loadDashboard();
+            showToast("Customer added successfully!");
+
+        } catch (error) {
+            console.error("Add Customer Error:", error);
+            showToast(error.message, "error");
+        }
+    });
+
+})();
+
+
+let editingCustomerID = null;
+
+
+function renderCustomers() {
+    const table = document.getElementById("customersTable");
+    if (!table) return;
+
+    const searchBox =
+        document.getElementById("customerManagementSearch");
+
+    const searchTerm = searchBox
+        ? searchBox.value.trim().toLowerCase()
+        : "";
+
+    const filteredCustomers = database.customers.filter(customer => {
+        return [
+            customer.customerid,
+            customer.name,
+            customer.phone,
+            customer.email,
+            customer.address,
+            customer.cnic
+        ].some(value =>
+            String(value ?? "").toLowerCase().includes(searchTerm)
+        );
+    });
+
+    const count = document.getElementById("customerCount");
+
+    if (count) {
+        count.textContent = `${filteredCustomers.length} Records`;
+    }
+
+    table.innerHTML = filteredCustomers.length
+        ? filteredCustomers.map(customer => {
+            const id = Number(customer.customerid);
+            const editing =
+                String(editingCustomerID) === String(id);
+
+            return `
+                <tr>
+                    <td>${safe(customer.customerid)}</td>
+
+                    <td>
+                        ${editing
+                            ? `<input id="customerName_${id}"
+                                class="customer-edit-input"
+                                value="${safe(customer.name)}">`
+                            : safe(customer.name)}
+                    </td>
+
+                    <td>
+                        ${editing
+                            ? `<input id="customerPhone_${id}"
+                                class="customer-edit-input"
+                                value="${safe(customer.phone)}">`
+                            : safe(customer.phone)}
+                    </td>
+
+                    <td>
+                        ${editing
+                            ? `<input type="email"
+                                id="customerEmail_${id}"
+                                class="customer-edit-input"
+                                value="${safe(customer.email)}">`
+                            : safe(customer.email)}
+                    </td>
+
+                    <td>
+                        ${editing
+                            ? `<input id="customerAddress_${id}"
+                                class="customer-edit-input"
+                                value="${safe(customer.address)}">`
+                            : safe(customer.address)}
+                    </td>
+
+                    <td>
+                        ${editing
+                            ? `<input id="customerCnic_${id}"
+                                class="customer-edit-input"
+                                value="${safe(customer.cnic)}">`
+                            : safe(customer.cnic)}
+                    </td>
+
+                    <td>
+                        ${editing
+                            ? `
+                                <button onclick="saveCustomerEdit(${id})"
+                                    type="button">Save</button>
+
+                                <button onclick="cancelCustomerEdit()"
+                                    type="button">Cancel</button>
+                            `
+                            : `
+                                <button onclick="startCustomerEdit(${id})"
+                                    type="button">Edit</button>
+
+                                <button onclick="deleteCustomerRecord(${id})"
+                                    type="button">Delete</button>
+                            `}
+                    </td>
+                </tr>
+            `;
+        }).join("")
+        : messageRow(7, "No customers found.");
+}
+
+
+function startCustomerEdit(customerID) {
+    editingCustomerID = customerID;
+    renderCustomers();
+
+    const input = document.getElementById(
+        `customerName_${customerID}`
+    );
+
+    if (input) input.focus();
+}
+
+
+function cancelCustomerEdit() {
+    editingCustomerID = null;
+    renderCustomers();
+}
+
+
+async function saveCustomerEdit(customerID) {
+    const customer = {
+        name: document.getElementById(`customerName_${customerID}`).value.trim(),
+        phone: document.getElementById(`customerPhone_${customerID}`).value.trim(),
+        email: document.getElementById(`customerEmail_${customerID}`).value.trim(),
+        address: document.getElementById(`customerAddress_${customerID}`).value.trim(),
+        cnic: document.getElementById(`customerCnic_${customerID}`).value.trim()
+    };
+
+    if (Object.values(customer).some(value => !value)) {
+        showToast("All customer fields are required.", "error");
+        return;
+    }
+
+    try {
+        const response = await authFetch(
+            `${API.customers}/${customerID}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(customer)
+            }
+        );
+
+        if (!response.ok) {
+            const error = await response.text();
+            throw new Error(error || "Customer could not be updated.");
+        }
+
+        editingCustomerID = null;
+        await loadDashboard();
+
+        showToast("Customer updated successfully!");
+
+    } catch (error) {
+        console.error("Update Customer Error:", error);
+        showToast(error.message, "error");
+    }
+}
+
+
+async function deleteCustomerRecord(customerID) {
+
+    const modal = document.getElementById("customerDeleteModal");
+
+    document.getElementById("customerDeleteMessage").textContent =
+        `You are about to delete Customer ID ${customerID}. This action cannot be undone.`;
+
+    modal.dataset.customerId = customerID;
+
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+}
+
+// CUSTOMER MANAGEMENT STYLING
+
+(function addCustomerManagementStyles() {
+    if (document.getElementById("customerManagementStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "customerManagementStyles";
+
+    style.textContent = `
+        .customer-management-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+            flex-wrap: wrap;
+        }
+
+        .customer-management-toolbar input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .customer-management-toolbar input,
+        #customerManagementForm input,
+        .customer-edit-input {
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid var(--line, #30394b);
+            border-radius: 7px;
+            background: var(--panel2, #151b29);
+            color: var(--text, #eef2ff);
+        }
+
+        #customerManagementForm {
+            padding: 18px;
+            margin-bottom: 18px;
+            border: 1px solid var(--line, #30394b);
+            border-radius: 10px;
+            background: var(--panel, #111521);
+        }
+
+        #customerManagementForm[hidden] {
+            display: none;
+        }
+
+        .customer-form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .customer-form-grid label {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            color: var(--muted, #8490a8);
+            font-size: 13px;
+        }
+
+        .customer-form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .customer-management-toolbar button,
+        .customer-form-actions button,
+        #customersTable button {
+            padding: 9px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            border: 1px solid #873b49;
+            background: rgba(220, 65, 80, 0.10);
+            color: #ed6878;
+            font-weight: 600;
+        }
+
+        #customersTable button:hover,
+        .customer-management-toolbar button:hover {
+            background: rgba(220, 65, 80, 0.22);
+        }
+
+        .customer-edit-input {
+            width: 100%;
+            min-width: 100px;
+        }
+
+        @media (max-width: 800px) {
+            .customer-form-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .customer-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+})();
+(function fixCustomerColors() {
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+
+        /* Customer Add Button */
+        #showCustomerFormBtn,
+        #customerManagementForm button[type="submit"] {
+            background: rgba(220, 65, 80, 0.09) !important;
+            color: #ed6878 !important;
+            border: 1px solid #873b49 !important;
+            border-radius: 7px !important;
+        }
+
+        /* Edit Button - Cyan */
+        #customersTable button[onclick^="startCustomerEdit"] {
+            background: rgba(45, 190, 220, 0.08) !important;
+            color: #55c9e8 !important;
+            border: 1px solid #278ba5 !important;
+        }
+
+        /* Save Button - Green */
+        #customersTable button[onclick^="saveCustomerEdit"] {
+            background: rgba(40, 190, 145, 0.10) !important;
+            color: #55d6ad !important;
+            border: 1px solid #267d65 !important;
+        }
+
+        /* Delete Button - Red */
+        #customersTable button[onclick^="deleteCustomerRecord"] {
+            background: rgba(220, 65, 80, 0.09) !important;
+            color: #ed6878 !important;
+            border: 1px solid #873b49 !important;
+        }
+
+        /* Cancel Button */
+        #customersTable button[onclick="cancelCustomerEdit()"],
+        #customerManagementForm button[type="button"] {
+            background: rgba(220, 65, 80, 0.09) !important;
+            color: #ed6878 !important;
+            border: 1px solid #873b49 !important;
+        }
+
+        /* Hover Effects */
+        #customersTable button:hover,
+        #customerManagementForm button:hover,
+        #showCustomerFormBtn:hover {
+            filter: brightness(1.25);
+        }
+
+        /* Search Input */
+        #customerManagementSearch {
+            background: #151b29 !important;
+            color: #eef2ff !important;
+            border: 1px solid #30394b !important;
+        }
+
+        /* Customer Form */
+        #customerManagementForm {
+            background: #111521 !important;
+            border: 1px solid #242c3d !important;
+            color: #eef2ff !important;
+        }
+
+        #customerManagementForm input,
+        .customer-edit-input {
+            background: #151b29 !important;
+            color: #eef2ff !important;
+            border: 1px solid #30394b !important;
+        }
+
+    `;
+
+    document.head.appendChild(style);
+
+})();
+// CUSTOMER DELETE CONFIRMATION MODAL
+
+(function createCustomerDeleteModal() {
+
+    if (document.getElementById("customerDeleteModal")) return;
+
+    const modal = document.createElement("div");
+
+    modal.id = "customerDeleteModal";
+    modal.className = "delete-modal";
+    modal.setAttribute("aria-hidden", "true");
+
+    modal.innerHTML = `
+        <div class="delete-modal-content">
+
+            <button type="button"
+                class="delete-modal-close"
+                id="closeCustomerDeleteModal">×</button>
+
+            <div class="delete-modal-icon">!</div>
+
+            <span class="delete-modal-label">DELETE CUSTOMER</span>
+
+            <h2>Are you sure?</h2>
+
+            <p id="customerDeleteMessage">
+                This action cannot be undone.
+            </p>
+
+            <div class="delete-modal-actions">
+
+                <button type="button"
+                    id="cancelCustomerDelete">
+                    Cancel
+                </button>
+
+                <button type="button"
+                    id="confirmCustomerDelete">
+                    Delete Customer
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    function closeModal() {
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("closeCustomerDeleteModal")
+        .addEventListener("click", closeModal);
+
+    document.getElementById("cancelCustomerDelete")
+        .addEventListener("click", closeModal);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) closeModal();
+    });
+
+    document.getElementById("confirmCustomerDelete")
+        .addEventListener("click", async function() {
+
+            const customerID = modal.dataset.customerId;
+
+            this.disabled = true;
+            this.textContent = "Deleting...";
+
+            try {
+                const response = await authFetch(
+                    `${API.customers}/${customerID}`,
+                    { method: "DELETE" }
+                );
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    throw new Error(error || "Customer could not be deleted.");
+                }
+
+                closeModal();
+
+                await loadDashboard();
+
+                showToast("Customer deleted successfully!");
+
+            } catch (error) {
+                console.error("Delete Customer Error:", error);
+                showToast(error.message, "error");
+
+            } finally {
+                this.disabled = false;
+                this.textContent = "Delete Customer";
+            }
+        });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeModal();
+    });
+
+})();
+
+
+// CUSTOMER DELETE MODAL DESIGN
+
+(function customerDeleteModalStyles() {
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+
+        #customerDeleteModal {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.78);
+            backdrop-filter: blur(7px);
+        }
+
+        #customerDeleteModal.active {
+            display: flex;
+        }
+
+        #customerDeleteModal .delete-modal-content {
+            position: relative;
+            width: min(410px, 90%);
+            padding: 35px;
+            text-align: center;
+            background: #111111;
+            border: 1px solid #343434;
+            border-radius: 13px;
+            color: #ffffff;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+        }
+
+        #customerDeleteModal .delete-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 17px;
+            border: none;
+            background: transparent;
+            color: #888;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        #customerDeleteModal .delete-modal-icon {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 22px;
+            border-radius: 50%;
+            background: rgba(220,65,80,0.13);
+            border: 1px solid #873b49;
+            color: #ed6878;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        #customerDeleteModal .delete-modal-label {
+            color: #ed6878;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        #customerDeleteModal h2 {
+            margin: 13px 0;
+            color: #ffffff;
+            font-size: 24px;
+        }
+
+        #customerDeleteModal p {
+            color: #999;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        #customerDeleteModal .delete-modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        #customerDeleteModal .delete-modal-actions button {
+            flex: 1;
+            padding: 13px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #cancelCustomerDelete {
+            background: #222;
+            border: 1px solid #444;
+            color: #ddd;
+        }
+
+        #confirmCustomerDelete {
+            background: #d9273b;
+            border: 1px solid #d9273b;
+            color: white;
+        }
+
+        #confirmCustomerDelete:hover {
+            background: #ed354b;
+        }
+
+    `;
+
+    document.head.appendChild(style);
+
+})();

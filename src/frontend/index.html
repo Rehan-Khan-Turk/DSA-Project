@@ -1,24 +1,66 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Veltrix Motors | Premium Automotive Management</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <div class="app-container">
 
-        <!-- TOP NAVIGATION -->
+    <section class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-brand">
+                <img src="./assets/log.png" alt="Veltrix Motors" class="login-logo">
+                <div>
+                    <strong>VELTRIX</strong>
+                    <small>M O T O R S</small>
+                </div>
+            </div>
+
+            <span class="login-eyebrow">SECURE ADMIN ACCESS</span>
+            <h1>Welcome Back.</h1>
+            <p class="login-description">Sign in to access the Veltrix Motors management system.</p>
+
+            <form id="loginForm" class="login-form">
+                <label for="loginUsername">USERNAME OR EMAIL</label>
+                <input type="text" id="loginUsername" autocomplete="username" placeholder="Enter username or email" required>
+
+                <label for="loginPassword">PASSWORD</label>
+                <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" required>
+
+                <p id="loginError" class="login-error" role="alert"></p>
+
+                <button type="submit" id="loginButton">
+                    SIGN IN <span>↗</span>
+                </button>
+            </form>
+
+            <div class="login-foot">
+                <span>VELTRIX MOTORS</span>
+                <span>AUTHORIZED PERSONNEL ONLY</span>
+            </div>
+        </div>
+
+        <div class="login-visual">
+            <div class="login-visual-copy">
+                <span>THE ART OF AUTOMOTIVE EXCELLENCE</span>
+                <h2>BUILT FOR<br><strong>CONTROL.</strong></h2>
+                <p>Precision management. Complete command.</p>
+            </div>
+            <span class="login-visual-mark">VM / 01</span>
+        </div>
+    </section>
+
+    <div class="app-container" id="appContainer">
+
         <header class="topbar">
             <a href="#" class="brand" data-section="dashboard">
                 <img src="./assets/log.png" alt="Veltrix Motors" class="brand-logo">
-
                 <span class="brand-copy">
                     <strong>VELTRIX</strong>
                     <small>M O T O R S</small>
@@ -43,42 +85,28 @@
                 <div class="admin-profile">
                     <div class="profile-avatar">A</div>
                     <div class="profile-copy">
-                        <strong>Administrator</strong>
-                        <small>System Admin</small>
+                        <strong id="profileName">Administrator</strong>
+                        <small id="profileRole">System Admin</small>
                     </div>
+                    <button type="button" class="logout-btn" id="logoutBtn">LOG OUT</button>
                 </div>
             </div>
         </header>
 
         <main class="main-content">
 
-            <!-- DASHBOARD -->
             <section class="content-section active" id="dashboard">
-
                 <div class="welcome-banner">
                     <div class="hero-content">
                         <span class="welcome-tag">THE ART OF AUTOMOTIVE EXCELLENCE</span>
-
-                        <h1>
-                            DRIVEN BY<br>
-                            <span>PERFORMANCE.</span>
-                        </h1>
-
-                        <p>
-                            Discover precision, performance and excellence.
-                            Welcome to the Veltrix Motors experience.
-                        </p>
-
-                        <button class="hero-button" data-go="vehicles">
-                            EXPLORE OUR COLLECTION<span>↗</span>
-                        </button>
+                        <h1>DRIVEN BY<br><span>PERFORMANCE.</span></h1>
+                        <p>Discover precision, performance and excellence. Welcome to the Veltrix Motors experience.</p>
+                        <button class="hero-button" data-go="vehicles">EXPLORE OUR COLLECTION<span>↗</span></button>
                     </div>
-
                     <div class="hero-caption">
                         <span>VELTRIX MOTORS</span>
                         <span>ENGINEERED FOR EXCELLENCE</span>
                     </div>
-
                     <div class="hero-number">01 / 06</div>
                 </div>
 
@@ -88,52 +116,34 @@
                         <h2>Dashboard Overview</h2>
                         <p>Your dealership at a glance.</p>
                     </div>
-
                     <button class="refresh-btn" id="refreshBtn">↻ Refresh Data</button>
                 </div>
 
                 <div class="stats-grid">
-
                     <div class="stat-card">
-                        <div class="stat-top">
-                            <span>TOTAL CUSTOMERS</span>
-                            <span class="stat-symbol">01</span>
-                        </div>
+                        <div class="stat-top"><span>TOTAL CUSTOMERS</span><span class="stat-symbol">01</span></div>
                         <h2 id="totalCustomers">0</h2>
                         <small>Registered customers</small>
                         <div class="stat-line"></div>
                     </div>
-
                     <div class="stat-card">
-                        <div class="stat-top">
-                            <span>VEHICLE INVENTORY</span>
-                            <span class="stat-symbol">02</span>
-                        </div>
+                        <div class="stat-top"><span>VEHICLE INVENTORY</span><span class="stat-symbol">02</span></div>
                         <h2 id="totalVehicles">0</h2>
                         <small>Vehicles in database</small>
                         <div class="stat-line"></div>
                     </div>
-
                     <div class="stat-card">
-                        <div class="stat-top">
-                            <span>TOTAL PURCHASES</span>
-                            <span class="stat-symbol">03</span>
-                        </div>
+                        <div class="stat-top"><span>TOTAL PURCHASES</span><span class="stat-symbol">03</span></div>
                         <h2 id="totalPurchases">0</h2>
                         <small>Recorded purchases</small>
                         <div class="stat-line"></div>
                     </div>
-
                     <div class="stat-card">
-                        <div class="stat-top">
-                            <span>TOTAL PAYMENTS</span>
-                            <span class="stat-symbol">04</span>
-                        </div>
+                        <div class="stat-top"><span>TOTAL PAYMENTS</span><span class="stat-symbol">04</span></div>
                         <h2 id="totalPayments">0</h2>
                         <small>Recorded payments</small>
                         <div class="stat-line"></div>
                     </div>
-
                 </div>
 
                 <div class="showroom-heading">
@@ -141,12 +151,10 @@
                         <span class="eyebrow">THE COLLECTION</span>
                         <h2>Inventory at a glance</h2>
                     </div>
-
                     <button class="text-btn" data-go="vehicles">VIEW ALL VEHICLES ↗</button>
                 </div>
 
                 <div class="dashboard-grid">
-
                     <div class="panel">
                         <div class="panel-header">
                             <div>
@@ -154,20 +162,13 @@
                                 <h3>Recent Customers</h3>
                                 <p>Latest registered customers</p>
                             </div>
-
                             <button class="text-btn" data-go="customers">VIEW ALL ↗</button>
                         </div>
-
                         <div class="table-wrapper">
                             <table>
                                 <thead>
-                                    <tr>
-                                        <th>CUSTOMER</th>
-                                        <th>PHONE</th>
-                                        <th>EMAIL</th>
-                                    </tr>
+                                    <tr><th>CUSTOMER</th><th>PHONE</th><th>EMAIL</th></tr>
                                 </thead>
-
                                 <tbody id="recentCustomers">
                                     <tr><td colspan="3">Loading customers...</td></tr>
                                 </tbody>
@@ -183,26 +184,21 @@
                                 <p>Current inventory status</p>
                             </div>
                         </div>
-
                         <div class="availability-content">
                             <div class="availability-number" id="availableVehicles">0</div>
                             <p>Available Vehicles</p>
-
                             <div class="availability-bar">
                                 <div id="availabilityProgress"></div>
                             </div>
-
                             <div class="availability-footer">
                                 <span id="availableLabel">Available: 0</span>
                                 <span id="soldLabel">Sold: 0</span>
                             </div>
                         </div>
                     </div>
-
                 </div>
             </section>
 
-            <!-- CUSTOMERS -->
             <section class="content-section" id="customers">
                 <div class="section-heading">
                     <div>
@@ -211,30 +207,21 @@
                         <p>View all registered customers.</p>
                     </div>
                 </div>
-
                 <div class="panel">
                     <div class="panel-header">
                         <div>
                             <span class="eyebrow">DATABASE RECORDS</span>
                             <h3>Customer Directory</h3>
                         </div>
-
                         <span class="record-count" id="customerCount">0 Records</span>
                     </div>
-
                     <div class="table-wrapper">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>ID</th>
-                                    <th>NAME</th>
-                                    <th>PHONE</th>
-                                    <th>EMAIL</th>
-                                    <th>ADDRESS</th>
-                                    <th>CNIC</th>
+                                    <th>ID</th><th>NAME</th><th>PHONE</th><th>EMAIL</th><th>ADDRESS</th><th>CNIC</th>
                                 </tr>
                             </thead>
-
                             <tbody id="customersTable">
                                 <tr><td colspan="6">Loading...</td></tr>
                             </tbody>
@@ -243,16 +230,13 @@
                 </div>
             </section>
 
-            <!-- VEHICLES / INVENTORY -->
             <section class="content-section" id="vehicles">
-
                 <div class="section-heading">
                     <div>
                         <span class="eyebrow">THE VELTRIX COLLECTION</span>
                         <h2>Vehicle Inventory</h2>
                         <p>Explore and monitor your dealership inventory.</p>
                     </div>
-
                     <span class="record-count" id="vehicleCount">0 Records</span>
                 </div>
 
@@ -262,11 +246,9 @@
                         <h2>Our Collection.</h2>
                         <p>Precision. Performance. Perfection.</p>
                     </div>
-
                     <div class="inventory-mark">VM / 01</div>
                 </div>
 
-                <!-- ADD VEHICLE -->
                 <div class="panel vehicle-form-panel">
                     <div class="panel-header">
                         <div>
@@ -285,20 +267,15 @@
                             <input type="text" id="vehicleColor" placeholder="Color" required>
                             <input type="text" id="vehiclePlate" placeholder="License Plate" required>
                             <input type="number" id="vehiclePrice" placeholder="Price (PKR)" min="0" step="0.01" required>
-
                             <select id="vehicleAvailable" required>
                                 <option value="true">Available</option>
                                 <option value="false">Sold</option>
                             </select>
                         </div>
-
-                        <button type="submit" class="action-btn btn-add">
-                            + Add Vehicle
-                        </button>
+                        <button type="submit" class="action-btn btn-add">+ Add Vehicle</button>
                     </form>
                 </div>
 
-                <!-- INVENTORY DATABASE -->
                 <div class="panel inventory-panel">
                     <div class="panel-header">
                         <div>
@@ -306,17 +283,11 @@
                             <h3>Vehicle Records</h3>
                             <p>Complete list of dealership vehicles.</p>
                         </div>
-
                         <span class="inventory-label">LIVE INVENTORY</span>
                     </div>
 
                     <div class="inventory-toolbar">
-                        <input
-                            type="text"
-                            id="vehicleSearch"
-                            placeholder="Search by ID, make, model or license plate..."
-                        >
-
+                        <input type="text" id="vehicleSearch" placeholder="Search by ID, make, model or license plate...">
                         <select id="vehicleFilter">
                             <option value="all">All Vehicles</option>
                             <option value="available">Available</option>
@@ -328,18 +299,9 @@
                         <table>
                             <thead>
                                 <tr>
-                                    <th>ID</th>
-                                    <th>MAKE</th>
-                                    <th>MODEL</th>
-                                    <th>YEAR</th>
-                                    <th>COLOR</th>
-                                    <th>LICENSE PLATE</th>
-                                    <th>PRICE</th>
-                                    <th>STATUS</th>
-                                    <th>ACTION</th>
+                                    <th>ID</th><th>MAKE</th><th>MODEL</th><th>YEAR</th><th>COLOR</th><th>LICENSE PLATE</th><th>PRICE</th><th>STATUS</th><th>ACTION</th>
                                 </tr>
                             </thead>
-
                             <tbody id="vehiclesTable">
                                 <tr><td colspan="9">Loading vehicles...</td></tr>
                             </tbody>
@@ -348,7 +310,6 @@
                 </div>
             </section>
 
-            <!-- PURCHASES -->
             <section class="content-section" id="purchases">
                 <div class="section-heading">
                     <div>
@@ -356,10 +317,8 @@
                         <h2>Purchases</h2>
                         <p>View all recorded vehicle purchases.</p>
                     </div>
-
                     <span class="record-count" id="purchaseCount">0 Records</span>
                 </div>
-
                 <div class="panel">
                     <div class="panel-header">
                         <div>
@@ -367,19 +326,13 @@
                             <h3>Purchase Records</h3>
                         </div>
                     </div>
-
                     <div class="table-wrapper">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>PURCHASE ID</th>
-                                    <th>CUSTOMER ID</th>
-                                    <th>VEHICLE ID</th>
-                                    <th>PURCHASE DATE</th>
-                                    <th>AMOUNT</th>
+                                    <th>PURCHASE ID</th><th>CUSTOMER ID</th><th>VEHICLE ID</th><th>PURCHASE DATE</th><th>AMOUNT</th>
                                 </tr>
                             </thead>
-
                             <tbody id="purchasesTable">
                                 <tr><td colspan="5">Loading...</td></tr>
                             </tbody>
@@ -388,7 +341,6 @@
                 </div>
             </section>
 
-            <!-- PAYMENTS -->
             <section class="content-section" id="payments">
                 <div class="section-heading">
                     <div>
@@ -396,10 +348,8 @@
                         <h2>Payments</h2>
                         <p>View payment records and outstanding balances.</p>
                     </div>
-
                     <span class="record-count" id="paymentCount">0 Records</span>
                 </div>
-
                 <div class="panel">
                     <div class="panel-header">
                         <div>
@@ -407,22 +357,13 @@
                             <h3>Payment Records</h3>
                         </div>
                     </div>
-
                     <div class="table-wrapper">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>PAYMENT ID</th>
-                                    <th>PURCHASE ID</th>
-                                    <th>CUSTOMER</th>
-                                    <th>TOTAL AMOUNT</th>
-                                    <th>PAID</th>
-                                    <th>REMAINING</th>
-                                    <th>METHOD</th>
-                                    <th>STATUS</th>
+                                    <th>PAYMENT ID</th><th>PURCHASE ID</th><th>CUSTOMER</th><th>TOTAL AMOUNT</th><th>PAID</th><th>REMAINING</th><th>METHOD</th><th>STATUS</th>
                                 </tr>
                             </thead>
-
                             <tbody id="paymentsTable">
                                 <tr><td colspan="8">Loading...</td></tr>
                             </tbody>
@@ -431,7 +372,6 @@
                 </div>
             </section>
 
-            <!-- USERS -->
             <section class="content-section" id="users">
                 <div class="section-heading">
                     <div>
@@ -439,10 +379,8 @@
                         <h2>System Users</h2>
                         <p>View registered system users.</p>
                     </div>
-
                     <span class="record-count" id="userCount">0 Records</span>
                 </div>
-
                 <div class="panel">
                     <div class="panel-header">
                         <div>
@@ -450,21 +388,13 @@
                             <h3>User Directory</h3>
                         </div>
                     </div>
-
                     <div class="table-wrapper">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>USER ID</th>
-                                    <th>USERNAME</th>
-                                    <th>NAME</th>
-                                    <th>EMAIL</th>
-                                    <th>PHONE</th>
-                                    <th>ROLE</th>
-                                    <th>STATUS</th>
+                                    <th>USER ID</th><th>USERNAME</th><th>NAME</th><th>EMAIL</th><th>PHONE</th><th>ROLE</th><th>STATUS</th>
                                 </tr>
                             </thead>
-
                             <tbody id="usersTable">
                                 <tr><td colspan="7">Loading...</td></tr>
                             </tbody>
@@ -477,58 +407,29 @@
                 <span>VELTRIX MOTORS © 2026</span>
                 <span>CAR SELL & PURCHASE MANAGEMENT SYSTEM · JAVA + ORACLE</span>
             </footer>
-
         </main>
 
-        <!-- DELETE CONFIRMATION MODAL -->
         <div class="delete-modal" id="deleteModal" aria-hidden="true">
             <div class="delete-modal-content" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
-
-                <button
-                    type="button"
-                    class="modal-close"
-                    onclick="closeDeleteModal()"
-                    aria-label="Close"
-                >×</button>
-
-                <div class="delete-icon">
-                    <span>!</span>
-                </div>
-
+                <button type="button" class="modal-close" onclick="closeDeleteModal()" aria-label="Close">×</button>
+                <div class="delete-icon"><span>!</span></div>
                 <span class="eyebrow">DELETE VEHICLE</span>
                 <h2 id="deleteModalTitle">Are you sure?</h2>
-
-                <p id="deleteMessage">
-                    This vehicle will be permanently deleted.
-                </p>
-
+                <p id="deleteMessage">This vehicle will be permanently deleted.</p>
                 <div class="delete-modal-actions">
-                    <button type="button" class="modal-cancel" onclick="closeDeleteModal()">
-                        Cancel
-                    </button>
-
-                    <button
-                        type="button"
-                        class="modal-confirm"
-                        id="confirmDeleteBtn"
-                        onclick="confirmVehicleDelete()"
-                    >
-                        Delete Vehicle
-                    </button>
+                    <button type="button" class="modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+                    <button type="button" class="modal-confirm" id="confirmDeleteBtn" onclick="confirmVehicleDelete()">Delete Vehicle</button>
                 </div>
             </div>
         </div>
 
-        <!-- VELTRIX TOAST NOTIFICATION -->
         <div id="toastNotification" class="toast-notification" role="status" aria-live="polite">
             <span id="toastIcon">✓</span>
-
             <div>
                 <strong id="toastTitle">Success</strong>
                 <p id="toastMessage">Operation completed successfully.</p>
             </div>
         </div>
-
     </div>
 
     <script src="script.js"></script>

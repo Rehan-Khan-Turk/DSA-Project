@@ -7,7 +7,8 @@ public class customer {
     private String email;
     private String address;
     private String cnic;
-
+public customer() {
+}
     public customer (int customerid, String name, String phone, String email, String address, String cnic) {
         setcustomerid(customerid);
         setname(name);
