@@ -1,38 +1,106 @@
+
 package src.api;
+
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import src.database.UserDB;
+import src.database.SessionDB;
 import src.database.DatabaseService;
 import src.Models.user;
 import java.util.List;
 import java.util.ArrayList;
+import java.security.SecureRandom;
+import java.util.Base64;
+
 @RestController
 @RequestMapping("/api/users")
 @CrossOrigin(origins = "*")
 public class UserController {
 
     private final UserDB userDB;
+    private final SessionDB sessionDB;
+    private static final SecureRandom secureRandom = new SecureRandom();
 
     public UserController() {
         DatabaseService databaseService = new DatabaseService();
         this.userDB = databaseService.getUserDB();
+        this.sessionDB = databaseService.getSessionDB();
     }
 
     @PostMapping
     public ResponseEntity<String> addUser(@RequestBody user u) {
-
         boolean result = userDB.addUser(u);
-
         if (result) {
             return ResponseEntity.ok("User added successfully!");
         }
-
         return ResponseEntity.badRequest().body("User could not be added.");
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        if (request.getUsernameOrEmail() == null ||
+                request.getUsernameOrEmail().trim().isEmpty() ||
+                request.getPassword() == null ||
+                request.getPassword().isEmpty()) {
+            return ResponseEntity.badRequest().body("Username and password are required.");
+        }
+
+        user u = userDB.authenticateUser(
+                request.getUsernameOrEmail().trim(),
+                request.getPassword()
+        );
+
+        if (u == null) {
+            return ResponseEntity.status(401).body("Invalid credentials or inactive account.");
+        }
+
+        byte[] tokenBytes = new byte[32];
+        secureRandom.nextBytes(tokenBytes);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
+
+        boolean sessionCreated = sessionDB.createSession(u.getUserID(), token);
+
+        if (!sessionCreated) {
+            return ResponseEntity.internalServerError().body("Could not create login session.");
+        }
+
+        return ResponseEntity.ok(new LoginResponse(token, u));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(@RequestHeader("X-Session-Token") String token) {
+        if (token == null || token.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Session token is required.");
+        }
+
+        boolean result = sessionDB.logout(token);
+
+        if (result) {
+            return ResponseEntity.ok("Logged out successfully.");
+        }
+
+        return ResponseEntity.status(401).body("Invalid or inactive session.");
+    }
+
+    @GetMapping("/validate-session")
+    public ResponseEntity<String> validateSession(
+            @RequestHeader("X-Session-Token") String token) {
+
+        if (token == null || token.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Session token is required.");
+        }
+
+        boolean valid = sessionDB.validateSession(token);
+
+        if (valid) {
+            return ResponseEntity.ok("Session is valid.");
+        }
+
+        return ResponseEntity.status(401).body("Session is invalid or expired.");
     }
 
     @GetMapping
     public ResponseEntity<List<UserResponse>> viewAllUsers() {
-
         List<user> users = userDB.viewAllUsers();
         List<UserResponse> response = new ArrayList<>();
 
@@ -45,7 +113,6 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> searchUser(@PathVariable int id) {
-
         user u = userDB.searchUser(id);
 
         if (u == null) {
@@ -77,7 +144,6 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteUser(@PathVariable int id) {
-
         boolean result = userDB.deleteUser(id);
 
         if (result) {
@@ -87,8 +153,46 @@ public class UserController {
         return ResponseEntity.notFound().build();
     }
 
-    public static class UserUpdateRequest {
+    public static class LoginRequest {
+        private String usernameOrEmail;
+        private String password;
 
+        public String getUsernameOrEmail() {
+            return usernameOrEmail;
+        }
+
+        public void setUsernameOrEmail(String usernameOrEmail) {
+            this.usernameOrEmail = usernameOrEmail;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
+        }
+    }
+
+    public static class LoginResponse {
+        private String token;
+        private UserResponse user;
+
+        public LoginResponse(String token, user u) {
+            this.token = token;
+            this.user = new UserResponse(u);
+        }
+
+        public String getToken() {
+            return token;
+        }
+
+        public UserResponse getUser() {
+            return user;
+        }
+    }
+
+    public static class UserUpdateRequest {
         private String name;
         private String email;
         private String phone;
@@ -128,7 +232,6 @@ public class UserController {
     }
 
     public static class UserResponse {
-
         private int userID;
         private String username;
         private String name;

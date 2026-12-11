@@ -1,12 +1,13 @@
+
 package src.database;
 
 public class DatabaseService {
-
     private final CustomerDB customerDB;
     private final VehicleDB vehicleDB;
     private final PurchaseDB purchaseDB;
     private final PaymentDB paymentDB;
     private final UserDB userDB;
+    private final SessionDB sessionDB;
 
     public DatabaseService() {
         customerDB = new CustomerDB();
@@ -14,6 +15,7 @@ public class DatabaseService {
         purchaseDB = new PurchaseDB();
         paymentDB = new PaymentDB();
         userDB = new UserDB();
+        sessionDB = new SessionDB();
     }
 
     public CustomerDB getCustomerDB() {
@@ -34,5 +36,9 @@ public class DatabaseService {
 
     public UserDB getUserDB() {
         return userDB;
+    }
+
+    public SessionDB getSessionDB() {
+        return sessionDB;
     }
 }
