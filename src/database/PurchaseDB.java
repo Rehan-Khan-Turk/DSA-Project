@@ -110,35 +110,51 @@ public class PurchaseDB {
         return null;
     }
 
-    public boolean updatePurchase(int purchaseID, int customerID, double amount) {
+    
+public boolean updatePurchase(
+        int oldPurchaseID,
+        int newPurchaseID,
+        int customerID,
+        int vehicleID,
+        java.time.LocalDate purchaseDate,
+        double amount) {
 
-        if (amount < 0) {
-            throw new IllegalArgumentException("Amount cannot be negative.");
-        }
-
-        String sql = "UPDATE PURCHASES " +
-                "SET CUSTOMERID = ?, AMOUNT = ? " +
-                "WHERE PURCHASEID = ?";
-
-        try (Connection con = DBConnection.getConnection()) {
-
-            if (con == null) {
-                throw new RuntimeException("Database connection unavailable.");
-            }
-
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-
-                ps.setInt(1, customerID);
-                ps.setDouble(2, amount);
-                ps.setInt(3, purchaseID);
-
-                return ps.executeUpdate() > 0;
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating purchase: " + e.getMessage(), e);
-        }
+    if (newPurchaseID <= 0 || customerID <= 0 || vehicleID <= 0) {
+        throw new IllegalArgumentException("IDs must be positive.");
     }
+
+    if (purchaseDate == null || amount < 0) {
+        throw new IllegalArgumentException("Invalid purchase details.");
+    }
+
+    String sql = "UPDATE PURCHASES SET " +
+            "PURCHASEID = ?, CUSTOMERID = ?, VEHICLEID = ?, " +
+            "PURCHASEDATE = ?, AMOUNT = ? " +
+            "WHERE PURCHASEID = ?";
+
+    try (Connection con = DBConnection.getConnection()) {
+
+        if (con == null) {
+            throw new RuntimeException("Database connection unavailable.");
+        }
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, newPurchaseID);
+            ps.setInt(2, customerID);
+            ps.setInt(3, vehicleID);
+            ps.setDate(4, Date.valueOf(purchaseDate));
+            ps.setDouble(5, amount);
+            ps.setInt(6, oldPurchaseID);
+
+            return ps.executeUpdate() > 0;
+        }
+
+    } catch (SQLException e) {
+        throw new RuntimeException(
+                "Error updating purchase: " + e.getMessage(), e);
+    }
+}
 
     public boolean deletePurchase(int purchaseID) {
 
@@ -157,9 +173,16 @@ public class PurchaseDB {
                 return ps.executeUpdate() > 0;
             }
 
-        } catch (SQLException e) {
-            throw new RuntimeException(
-                    "Purchase could not be deleted: " + e.getMessage(), e);
-        }
+    } catch (SQLException e) {
+
+    System.out.println("========== PURCHASE INSERT ERROR ==========");
+    System.out.println("Error Message: " + e.getMessage());
+    System.out.println("Oracle Error Code: " + e.getErrorCode());
+    System.out.println("SQL State: " + e.getSQLState());
+
+    e.printStackTrace();
+
+    throw new RuntimeException("Error adding purchase: " + e.getMessage(), e);
+}
     }
 }

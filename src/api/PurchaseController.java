@@ -47,55 +47,73 @@ public class PurchaseController {
         return ResponseEntity.ok(p);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<String> updatePurchase(
-            @PathVariable int id,
-            @RequestBody PurchaseUpdateRequest request) {
+@PutMapping("/{id}")
+public ResponseEntity<String> updatePurchase(
+        @PathVariable int id,
+        @RequestBody PurchaseUpdateRequest request) {
 
-        boolean result = purchaseDB.updatePurchase(
-                id,
-                request.getCustomerID(),
-                request.getAmount()
-        );
+    boolean result = purchaseDB.updatePurchase(
+            id,
+            request.getPurchaseID(),
+            request.getCustomerID(),
+            request.getVehicleID(),
+            request.getPurchaseDate(),
+            request.getAmount()
+    );
 
-        if (result) {
-            return ResponseEntity.ok("Purchase updated successfully!");
-        }
-
-        return ResponseEntity.notFound().build();
+    if (result) {
+        return ResponseEntity.ok("Purchase updated successfully!");
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deletePurchase(@PathVariable int id) {
+    return ResponseEntity.notFound().build();
+}
 
-        boolean result = purchaseDB.deletePurchase(id);
+public static class PurchaseUpdateRequest {
 
-        if (result) {
-            return ResponseEntity.ok("Purchase deleted successfully!");
-        }
+    private int purchaseID;
+    private int customerID;
+    private int vehicleID;
+    private java.time.LocalDate purchaseDate;
+    private double amount;
 
-        return ResponseEntity.notFound().build();
+    public int getPurchaseID() {
+        return purchaseID;
     }
 
-    public static class PurchaseUpdateRequest {
-
-        private int customerID;
-        private double amount;
-
-        public int getCustomerID() {
-            return customerID;
-        }
-
-        public void setCustomerID(int customerID) {
-            this.customerID = customerID;
-        }
-
-        public double getAmount() {
-            return amount;
-        }
-
-        public void setAmount(double amount) {
-            this.amount = amount;
-        }
+    public void setPurchaseID(int purchaseID) {
+        this.purchaseID = purchaseID;
     }
+
+    public int getCustomerID() {
+        return customerID;
+    }
+
+    public void setCustomerID(int customerID) {
+        this.customerID = customerID;
+    }
+
+    public int getVehicleID() {
+        return vehicleID;
+    }
+
+    public void setVehicleID(int vehicleID) {
+        this.vehicleID = vehicleID;
+    }
+
+    public java.time.LocalDate getPurchaseDate() {
+        return purchaseDate;
+    }
+
+    public void setPurchaseDate(java.time.LocalDate purchaseDate) {
+        this.purchaseDate = purchaseDate;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public void setAmount(double amount) {
+        this.amount = amount;
+    }
+}
 }

@@ -1916,3 +1916,215 @@ tbody tr:last-child td {
         max-width: none;
     }
 }
+
+/* =================================
+PURCHASE MANAGEMENT
+================================= */
+
+.purchase-form-panel,
+.purchase-record-panel {
+    margin-bottom: 24px;
+}
+
+/* ADD PURCHASE FORM */
+
+.purchase-form {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(130px, 1fr));
+    gap: 16px;
+    padding: 22px;
+    align-items: end;
+}
+
+.purchase-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.purchase-field label {
+    color: var(--muted, #8490a8);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.purchase-field input,
+.purchase-search input,
+.purchase-edit-input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--line, #242c3d);
+    border-radius: 8px;
+    background: var(--panel2, #151b29);
+    color: var(--text, #eef2ff);
+    outline: none;
+}
+
+.purchase-field input:focus,
+.purchase-search input:focus,
+.purchase-edit-input:focus {
+    border-color: #2585a5;
+}
+
+/* COMMON BUTTON STYLING */
+
+.purchase-add-btn,
+.purchase-search button,
+.purchase-actions button {
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+/* ADD PURCHASE - RED */
+
+.purchase-add-btn {
+    background: #e62946;
+    color: #ffffff;
+    border: 1px solid #e62946;
+    min-height: 43px;
+}
+
+.purchase-add-btn:hover {
+    background: #ff304f;
+    border-color: #ff304f;
+    transform: translateY(-1px);
+}
+
+/* TOOLBAR */
+
+.purchase-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+/* SEARCH */
+
+.purchase-search {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.purchase-search input {
+    width: 190px;
+}
+
+.purchase-search button {
+    background: #e62946;
+    color: #ffffff;
+    border: 1px solid #e62946;
+}
+
+.purchase-search button:hover {
+    background: #ff304f;
+    border-color: #ff304f;
+    transform: translateY(-1px);
+}
+
+/* RESET SEARCH */
+
+.purchase-search .purchase-reset-btn {
+    background: #171717;
+    color: #d1d5db;
+    border: 1px solid #383838;
+}
+
+.purchase-search .purchase-reset-btn:hover {
+    background: #303030;
+}
+
+/* ACTION BUTTONS */
+
+.purchase-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+/* EDIT - BLUE */
+
+.purchase-actions .purchase-edit-btn {
+    background: #172b38;
+    color: #63c8f5;
+    border: 1px solid #2585a5;
+}
+
+.purchase-actions .purchase-edit-btn:hover {
+    background: #203d50;
+}
+
+/* SAVE - GREEN */
+
+.purchase-actions .purchase-save-btn {
+    background: #153d32;
+    color: #65e6b5;
+    border: 1px solid #247b60;
+}
+
+.purchase-actions .purchase-save-btn:hover {
+    background: #1d5744;
+}
+
+/* CANCEL - DARK GREY */
+
+.purchase-actions .purchase-cancel-btn {
+    background: #252525;
+    color: #d1d5db;
+    border: 1px solid #555555;
+}
+
+.purchase-actions .purchase-cancel-btn:hover {
+    background: #383838;
+}
+
+/* DELETE - RED */
+
+.purchase-actions .purchase-delete-btn {
+    background: #321c22;
+    color: #ff7185;
+    border: 1px solid #a83b50;
+}
+
+.purchase-actions .purchase-delete-btn:hover {
+    background: #51252d;
+}
+
+/* EDIT INPUT */
+
+.purchase-edit-input {
+    max-width: 125px;
+    padding: 8px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1100px) {
+    .purchase-form {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .purchase-form {
+        grid-template-columns: 1fr;
+    }
+
+    .purchase-toolbar,
+    .purchase-search {
+        width: 100%;
+    }
+
+    .purchase-search input {
+        flex: 1;
+        width: 100%;
+    }
+}

@@ -867,8 +867,12 @@ async function confirmVehicleDelete() {
 
 
 // =================================
-// PURCHASES
+// PURCHASE MANAGEMENT
 // =================================
+
+let editingPurchaseID = null;
+let purchaseSearchMode = false;
+
 
 function renderPurchases() {
 
@@ -878,19 +882,511 @@ function renderPurchases() {
         `${purchases.length} Records`;
 
     document.getElementById("purchasesTable").innerHTML =
+
         purchases.length
-            ? purchases.map(purchase => `
-                <tr>
-                    <td>${safe(purchase.purchaseID)}</td>
-                    <td>${safe(purchase.customerID)}</td>
-                    <td>${safe(purchase.vehicleID)}</td>
-                    <td>${safe(purchase.purchaseDate)}</td>
-                    <td>${formatCurrency(purchase.amount)}</td>
-                </tr>
-            `).join("")
-            : messageRow(5, "No purchases found.");
+
+            ? purchases.map(purchase => {
+
+                const purchaseID = Number(purchase.purchaseID);
+
+                const isEditing =
+                    String(editingPurchaseID) === String(purchaseID);
+
+                return `
+                    <tr>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<input type="number"
+                                        class="purchase-edit-input"
+                                        id="editPurchaseID"
+                                        value="${Number(purchase.purchaseID)}"
+                                        min="1">`
+                                    : safe(purchase.purchaseID)
+                            }
+                        </td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<input type="number"
+                                        class="purchase-edit-input"
+                                        id="editCustomerID"
+                                        value="${Number(purchase.customerID)}"
+                                        min="1">`
+                                    : safe(purchase.customerID)
+                            }
+                        </td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<input type="number"
+                                        class="purchase-edit-input"
+                                        id="editVehicleID"
+                                        value="${Number(purchase.vehicleID)}"
+                                        min="1">`
+                                    : safe(purchase.vehicleID)
+                            }
+                        </td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<input type="date"
+                                        class="purchase-edit-input"
+                                        id="editPurchaseDate"
+                                        value="${safe(purchase.purchaseDate)}">`
+                                    : safe(purchase.purchaseDate)
+                            }
+                        </td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<input type="number"
+                                        class="purchase-edit-input"
+                                        id="editPurchaseAmount"
+                                        value="${Number(purchase.amount)}"
+                                        min="0"
+                                        step="0.01">`
+                                    : formatCurrency(purchase.amount)
+                            }
+                        </td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `
+                                        <div class="purchase-actions">
+
+                                            <button
+                                                class="purchase-save-btn"
+                                                onclick="savePurchaseEdit(${purchaseID})">
+                                                Save
+                                            </button>
+
+                                            <button
+                                                class="purchase-cancel-btn"
+                                                onclick="cancelPurchaseEdit()">
+                                                Cancel
+                                            </button>
+
+                                        </div>
+                                    `
+                                    : `
+                                        <div class="purchase-actions">
+
+                                            <button
+                                                class="purchase-edit-btn"
+                                                onclick="startPurchaseEdit(${purchaseID})">
+                                                Edit
+                                            </button>
+
+                                            <button
+                                                class="purchase-delete-btn"
+                                                onclick="deletePurchaseRecord(${purchaseID})">
+                                                Delete
+                                            </button>
+
+                                        </div>
+                                    `
+                            }
+                        </td>
+
+                    </tr>
+                `;
+
+            }).join("")
+
+            : messageRow(6, "No purchases found.");
 }
 
+
+// =================================
+// ADD PURCHASE
+// =================================
+
+document.getElementById("addPurchaseForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const purchase = {
+
+            purchaseID: Number(
+                document.getElementById("newPurchaseID").value
+            ),
+
+            customerID: Number(
+                document.getElementById("newCustomerID").value
+            ),
+
+            vehicleID: Number(
+                document.getElementById("newVehicleID").value
+            ),
+
+            purchaseDate:
+                document.getElementById("newPurchaseDate").value,
+
+            amount: Number(
+                document.getElementById("newPurchaseAmount").value
+            )
+        };
+
+        if (
+            purchase.purchaseID <= 0 ||
+            purchase.customerID <= 0 ||
+            purchase.vehicleID <= 0 ||
+            !purchase.purchaseDate ||
+            !Number.isFinite(purchase.amount) ||
+            purchase.amount < 0
+        ) {
+            showToast("Please enter valid purchase details.", "error");
+            return;
+        }
+
+        try {
+
+            const response = await authFetch(API.purchases, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(purchase)
+
+            });
+
+            
+
+            if (!response.ok) {
+                throw new Error("Purchase could not be added.");
+            }
+
+            this.reset();
+
+            await loadDashboard();
+
+            showToast("Purchase added successfully!");
+
+        } catch(error) {
+
+            console.error("Add Purchase Error:", error);
+
+            showToast(
+                "Could not add purchase. Check the backend.",
+                "error"
+            );
+        }
+    }
+);
+
+
+// =================================
+// SEARCH PURCHASE
+// =================================
+
+async function searchPurchaseRecord() {
+
+    const id = document.getElementById("purchaseSearch").value.trim();
+
+    if (!id || Number(id) <= 0) {
+        showToast("Enter a valid Purchase ID.", "error");
+        return;
+    }
+
+    try {
+
+        const response = await authFetch(
+            `${API.purchases}/${Number(id)}`
+        );
+
+        
+
+        if (response.status === 404) {
+            document.getElementById("purchaseCount").textContent =
+                "0 Records";
+
+            document.getElementById("purchasesTable").innerHTML =
+                messageRow(6, "Purchase not found.");
+
+            purchaseSearchMode = true;
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Purchase search failed.");
+        }
+
+        const purchase = await response.json();
+
+        purchaseSearchMode = true;
+
+        document.getElementById("purchaseCount").textContent =
+            "1 Record";
+
+        document.getElementById("purchasesTable").innerHTML = `
+            <tr>
+                <td>${safe(purchase.purchaseID)}</td>
+                <td>${safe(purchase.customerID)}</td>
+                <td>${safe(purchase.vehicleID)}</td>
+                <td>${safe(purchase.purchaseDate)}</td>
+                <td>${formatCurrency(purchase.amount)}</td>
+                <td>
+                    <div class="purchase-actions">
+
+                        <button
+                            class="purchase-edit-btn"
+                            onclick="startPurchaseEdit(${Number(purchase.purchaseID)})">
+                            Edit
+                        </button>
+
+                        <button
+                            class="purchase-delete-btn"
+                            onclick="deletePurchaseRecord(${Number(purchase.purchaseID)})">
+                            Delete
+                        </button>
+
+                    </div>
+                </td>
+            </tr>
+        `;
+
+    } catch(error) {
+
+        console.error("Search Purchase Error:", error);
+
+        showToast("Could not search purchase.", "error");
+    }
+}
+
+
+// =================================
+// RESET PURCHASE SEARCH
+// =================================
+
+function resetPurchaseSearch() {
+
+    document.getElementById("purchaseSearch").value = "";
+
+    purchaseSearchMode = false;
+    editingPurchaseID = null;
+
+    renderPurchases();
+}
+
+
+// =================================
+// START PURCHASE EDIT
+// =================================
+
+function startPurchaseEdit(purchaseID) {
+
+    editingPurchaseID = purchaseID;
+
+    renderPurchases();
+
+    const input = document.getElementById("editPurchaseID");
+
+    if (input) {
+        input.focus();
+        input.select();
+    }
+}1
+
+
+// =================================
+// CANCEL PURCHASE EDIT
+// =================================
+
+function cancelPurchaseEdit() {
+
+    editingPurchaseID = null;
+
+    renderPurchases();
+}
+
+
+// =================================
+// SAVE PURCHASE EDIT
+// =================================
+
+
+async function savePurchaseEdit(oldPurchaseID) {
+
+    const purchaseID = Number(
+        document.getElementById("editPurchaseID").value
+    );
+
+    const customerID = Number(
+        document.getElementById("editCustomerID").value
+    );
+
+    const vehicleID = Number(
+        document.getElementById("editVehicleID").value
+    );
+
+    const purchaseDate =
+        document.getElementById("editPurchaseDate").value;
+
+    const amount = Number(
+        document.getElementById("editPurchaseAmount").value
+    );
+
+    if (
+        !Number.isInteger(purchaseID) || purchaseID <= 0 ||
+        !Number.isInteger(customerID) || customerID <= 0 ||
+        !Number.isInteger(vehicleID) || vehicleID <= 0 ||
+        !purchaseDate ||
+        !Number.isFinite(amount) || amount < 0
+    ) {
+        showToast("Please enter valid purchase details.", "error");
+        return;
+    }
+
+    const updatedPurchase = {
+        purchaseID,
+        customerID,
+        vehicleID,
+        purchaseDate,
+        amount
+    };
+
+    try {
+
+        const response = await authFetch(
+            `${API.purchases}/${oldPurchaseID}`,
+            {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(updatedPurchase)
+            }
+        );
+
+        if (!response.ok) {
+            const error = await response.text();
+            throw new Error(error || "Purchase could not be updated.");
+        }
+
+        editingPurchaseID = null;
+
+        await loadDashboard();
+
+        if (purchaseSearchMode) {
+            document.getElementById("purchaseSearch").value = purchaseID;
+            await searchPurchaseRecord();
+        }
+
+        showToast("Purchase updated successfully!");
+
+    } catch(error) {
+
+        console.error("Update Purchase Error:", error);
+
+        showToast(error.message || "Could not update purchase.", "error");
+    }
+}
+
+
+// =================================
+// DELETE PURCHASE MODAL
+// =================================
+
+let pendingDeletePurchaseID = null;
+
+function deletePurchaseRecord(purchaseID) {
+
+    pendingDeletePurchaseID = purchaseID;
+
+    const modal = document.getElementById("purchaseDeleteModal");
+
+    document.getElementById("purchaseDeleteMessage").textContent =
+        `You are about to delete Purchase ID ${purchaseID}. This action cannot be undone.`;
+
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+}
+
+
+// =================================
+// CLOSE PURCHASE DELETE MODAL
+// =================================
+
+function closePurchaseDeleteModal() {
+
+    const modal = document.getElementById("purchaseDeleteModal");
+
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+
+    pendingDeletePurchaseID = null;
+}
+
+
+// =================================
+// CONFIRM PURCHASE DELETE
+// =================================
+
+async function confirmPurchaseDelete() {
+
+    if (pendingDeletePurchaseID === null) return;
+
+    const purchaseID = pendingDeletePurchaseID;
+
+    const button = document.getElementById("confirmPurchaseDeleteBtn");
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+
+    try {
+
+        const response = await authFetch(
+            `${API.purchases}/${purchaseID}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        
+
+        if (!response.ok) {
+            throw new Error("Purchase could not be deleted.");
+        }
+
+        closePurchaseDeleteModal();
+
+        editingPurchaseID = null;
+
+        await loadDashboard();
+
+        if (purchaseSearchMode) {
+            document.getElementById("purchaseSearch").value = "";
+            purchaseSearchMode = false;
+        }
+
+        showToast("Purchase deleted successfully!");
+
+    } catch(error) {
+
+        console.error("Delete Purchase Error:", error);
+
+        showToast("Could not delete purchase.", "error");
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Delete Purchase";
+    }
+}
 
 // =================================
 // PAYMENTS
@@ -1168,35 +1664,26 @@ document.getElementById("addVehicleForm").addEventListener(
 );
 
 
-// =================================
-// INITIAL APPLICATION STARTUP
-// =================================
-
-// TEMPORARY DEVELOPMENT MODE
-// LOGIN BYPASS FOR PURCHASE MANAGEMENT
-
 function initializeApplication() {
 
-    sessionToken = "LOCAL-DEV";
+    const savedToken = sessionStorage.getItem("veltrixToken");
 
-    loggedInUser = {
-        name: "Developer",
-        username: "developer",
-        role: "Admin"
-    };
+    if (savedToken) {
 
-    database = {
-        customers: [],
-        vehicles: [],
-        purchases: [],
-        payments: [],
-        users: []
-    };
+        sessionToken = savedToken;
 
-    showAdminDashboard(loggedInUser);
+        showAdminDashboard({
+            name: "Administrator",
+            username: "admin",
+            role: "Admin"
+        });
 
-    showSection("purchases");
+        loadDashboard();
 
+    } else {
+
+        showLogin();
+    }
 }
 
 initializeApplication();
