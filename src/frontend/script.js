@@ -1172,26 +1172,31 @@ document.getElementById("addVehicleForm").addEventListener(
 // INITIAL APPLICATION STARTUP
 // =================================
 
+// TEMPORARY DEVELOPMENT MODE
+// LOGIN BYPASS FOR PURCHASE MANAGEMENT
+
 function initializeApplication() {
 
-    const savedToken = sessionStorage.getItem("veltrixToken");
+    sessionToken = "LOCAL-DEV";
 
-    if (savedToken) {
+    loggedInUser = {
+        name: "Developer",
+        username: "developer",
+        role: "Admin"
+    };
 
-        sessionToken = savedToken;
+    database = {
+        customers: [],
+        vehicles: [],
+        purchases: [],
+        payments: [],
+        users: []
+    };
 
-        showAdminDashboard({
-            name: "Administrator",
-            username: "admin",
-            role: "Admin"
-        });
+    showAdminDashboard(loggedInUser);
 
-        loadDashboard();
+    showSection("purchases");
 
-    } else {
-
-        showLogin();
-    }
 }
 
 initializeApplication();
