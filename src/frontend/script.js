@@ -1392,9 +1392,16 @@ async function confirmPurchaseDelete() {
 // PAYMENTS
 // =================================
 
+
+let editingPaymentID = null;
+let paymentSearchMode = false;
+let searchedPayment = null;
+
 function renderPayments() {
 
-    const payments = database.payments;
+    const payments = paymentSearchMode
+        ? (searchedPayment ? [searchedPayment] : [])
+        : database.payments;
 
     document.getElementById("paymentCount").textContent =
         `${payments.length} Records`;
@@ -1403,39 +1410,409 @@ function renderPayments() {
         payments.length
             ? payments.map(payment => {
 
+                const paymentID = Number(payment.paymentId);
+
+                const isEditing =
+                    String(editingPaymentID) === String(paymentID);
+
                 const status = String(
                     payment.paymentStatus || "Pending"
                 ).toLowerCase();
 
                 let statusClass = "status-pending";
 
-                if (status === "paid") {
-                    statusClass = "status-paid";
-                }
-
-                if (status === "partial") {
-                    statusClass = "status-partial";
-                }
+                if (status === "paid") statusClass = "status-paid";
+                if (status === "partial") statusClass = "status-partial";
 
                 return `
                     <tr>
+
                         <td>${safe(payment.paymentId)}</td>
                         <td>${safe(payment.purchaseId)}</td>
-                        <td>${safe(payment.customerName)}</td>
-                        <td>${formatCurrency(payment.totalAmount)}</td>
-                        <td>${formatCurrency(payment.amountPaid)}</td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<input type="text"
+                                        class="payment-edit-input"
+                                        id="editCustomerName"
+                                        value="${safe(payment.customerName)}">`
+                                    : safe(payment.customerName)
+                            }
+                        </td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<input type="number"
+                                        class="payment-edit-input"
+                                        id="editTotalAmount"
+                                        value="${Number(payment.totalAmount)}"
+                                        min="0.01"
+                                        step="0.01">`
+                                    : formatCurrency(payment.totalAmount)
+                            }
+                        </td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<input type="number"
+                                        class="payment-edit-input"
+                                        id="editAmountPaid"
+                                        value="${Number(payment.amountPaid)}"
+                                        min="0"
+                                        step="0.01">`
+                                    : formatCurrency(payment.amountPaid)
+                            }
+                        </td>
+
                         <td>${formatCurrency(payment.remainingBalance)}</td>
-                        <td>${safe(payment.paymentMethod)}</td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<select class="payment-edit-input"
+                                        id="editPaymentMethod">
+                                        <option value="Cash"
+                                            ${payment.paymentMethod === "Cash" ? "selected" : ""}>
+                                            Cash
+                                        </option>
+                                        <option value="Bank Transfer"
+                                            ${payment.paymentMethod === "Bank Transfer" ? "selected" : ""}>
+                                            Bank Transfer
+                                        </option>
+                                    </select>`
+                                    : safe(payment.paymentMethod)
+                            }
+                        </td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `<input type="date"
+                                        class="payment-edit-input"
+                                        id="editPaymentDate"
+                                        value="${safe(payment.paymentDate)}">`
+                                    : safe(payment.paymentDate)
+                            }
+                        </td>
+
                         <td>
                             <span class="status-badge ${statusClass}">
-                                ${safe(payment.paymentStatus)}
+                                ${safe(payment.paymentStatus || "Pending")}
                             </span>
                         </td>
+
+                        <td>
+                            ${
+                                isEditing
+                                    ? `
+                                        <div class="payment-actions">
+                                            <button class="payment-save-btn"
+                                                onclick="savePaymentEdit(${paymentID})">
+                                                Save
+                                            </button>
+
+                                            <button class="payment-cancel-btn"
+                                                onclick="cancelPaymentEdit()">
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    `
+                                    : `
+                                        <div class="payment-actions">
+                                            <button class="payment-edit-btn"
+                                                onclick="startPaymentEdit(${paymentID})">
+                                                Edit
+                                            </button>
+
+                                            <button class="payment-delete-btn"
+                                                onclick="deletePaymentRecord(${paymentID})">
+                                                Delete
+                                            </button>
+                                        </div>
+                                    `
+                            }
+                        </td>
+
                     </tr>
                 `;
 
             }).join("")
-            : messageRow(8, "No payments found.");
+            : messageRow(10, "No payments found.");
+}
+
+document.getElementById("addPaymentForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const payment = {
+
+            paymentId: Number(
+                document.getElementById("newPaymentID").value
+            ),
+
+            purchaseId: Number(document.getElementById("newPaymentPurchaseID").value
+),
+
+            customerName:
+    document.getElementById("newPaymentCustomerName").value.trim(),
+
+            totalAmount: Number(
+                document.getElementById("newTotalAmount").value
+            ),
+
+            amountPaid: Number(
+                document.getElementById("newAmountPaid").value
+            ),
+
+            paymentMethod:
+                document.getElementById("newPaymentMethod").value,
+
+            paymentDate:
+                document.getElementById("newPaymentDate").value
+
+                
+        };
+        console.log("PAYMENT DEBUG:", payment);
+
+console.table({
+    paymentIdValid: Number.isInteger(payment.paymentId) && payment.paymentId > 0,
+    purchaseIdValid: Number.isInteger(payment.purchaseId) && payment.purchaseId > 0,
+    customerNameValid: Boolean(payment.customerName),
+    totalAmountValid: Number.isFinite(payment.totalAmount) && payment.totalAmount > 0,
+    amountPaidValid: Number.isFinite(payment.amountPaid) &&
+        payment.amountPaid >= 0 &&
+        payment.amountPaid <= payment.totalAmount,
+    paymentMethodValid: ["Cash", "Bank Transfer"].includes(payment.paymentMethod),
+    paymentDateValid: Boolean(payment.paymentDate)
+});
+        if (
+            !Number.isInteger(payment.paymentId) ||
+            payment.paymentId <= 0 ||
+            !Number.isInteger(payment.purchaseId) ||
+            payment.purchaseId <= 0 ||
+            !payment.customerName ||
+            !Number.isFinite(payment.totalAmount) ||
+            payment.totalAmount <= 0 ||
+            !Number.isFinite(payment.amountPaid) ||
+            payment.amountPaid < 0 ||
+            payment.amountPaid > payment.totalAmount ||
+            !payment.paymentDate ||
+            !["Cash", "Bank Transfer"].includes(payment.paymentMethod)
+        ) {
+            showToast("Please enter valid payment details.", "error");
+            return;
+        }
+
+        try {
+
+            const response = await authFetch(API.payments, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(payment)
+            });
+
+            if (!response.ok) {
+                throw new Error("Payment could not be added.");
+            }
+
+            this.reset();
+
+            paymentSearchMode = false;
+            searchedPayment = null;
+
+            await loadDashboard();
+
+            showToast("Payment added successfully!");
+
+        } catch(error) {
+
+            console.error("Add Payment Error:", error);
+
+            showToast(error.message, "error");
+        }
+    }
+);
+
+async function searchPaymentRecord() {
+
+    const paymentID = Number(
+        document.getElementById("paymentSearch").value
+    );
+
+    if (!Number.isInteger(paymentID) || paymentID <= 0) {
+        showToast("Enter a valid Payment ID.", "error");
+        return;
+    }
+
+    try {
+
+        const response = await authFetch(
+            `${API.payments}/${paymentID}`
+        );
+
+        if (response.status === 404) {
+            throw new Error("Payment not found.");
+        }
+
+        if (!response.ok) {
+            throw new Error("Could not search payment.");
+        }
+
+        searchedPayment = await response.json();
+        paymentSearchMode = true;
+        editingPaymentID = null;
+
+        renderPayments();
+
+    } catch(error) {
+
+        console.error("Search Payment Error:", error);
+
+        searchedPayment = null;
+        paymentSearchMode = true;
+
+        renderPayments();
+
+        showToast(error.message, "error");
+    }
+}
+
+function resetPaymentSearch() {
+
+    document.getElementById("paymentSearch").value = "";
+
+    paymentSearchMode = false;
+    searchedPayment = null;
+    editingPaymentID = null;
+
+    renderPayments();
+}
+
+function startPaymentEdit(paymentID) {
+
+    editingPaymentID = paymentID;
+
+    renderPayments();
+
+    const input = document.getElementById("editCustomerName");
+
+    if (input) input.focus();
+}
+
+function cancelPaymentEdit() {
+
+    editingPaymentID = null;
+
+    renderPayments();
+}
+
+async function savePaymentEdit(paymentID) {
+
+    const customerName =
+        document.getElementById("editCustomerName").value.trim();
+
+    const totalAmount =
+        Number(document.getElementById("editTotalAmount").value);
+
+    const amountPaid =
+        Number(document.getElementById("editAmountPaid").value);
+
+    const paymentMethod =
+        document.getElementById("editPaymentMethod").value;
+
+    const paymentDate =
+        document.getElementById("editPaymentDate").value;
+
+    if (
+        !customerName ||
+        !Number.isFinite(totalAmount) ||
+        totalAmount <= 0 ||
+        !Number.isFinite(amountPaid) ||
+        amountPaid < 0 ||
+        amountPaid > totalAmount ||
+        !paymentDate ||
+        !["Cash", "Bank Transfer"].includes(paymentMethod)
+    ) {
+        showToast("Enter valid payment details.", "error");
+        return;
+    }
+
+    try {
+
+        const response = await authFetch(
+            `${API.payments}/${paymentID}`,
+            {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    customerName,
+                    totalAmount,
+                    amountPaid,
+                    paymentMethod,
+                    paymentDate
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Payment could not be updated.");
+        }
+
+        editingPaymentID = null;
+
+        await loadDashboard();
+
+        if (paymentSearchMode) {
+            document.getElementById("paymentSearch").value = paymentID;
+            await searchPaymentRecord();
+        }
+
+        showToast("Payment updated successfully!");
+
+    } catch(error) {
+
+        console.error("Update Payment Error:", error);
+
+        showToast(error.message, "error");
+    }
+}
+
+
+function deletePaymentRecord(paymentID) {
+
+    const modal = document.getElementById("paymentDeleteModal");
+
+    modal.dataset.paymentId = paymentID;
+
+    document.getElementById("paymentDeleteMessage").textContent =
+        `You are about to delete Payment ID ${paymentID}. This action cannot be undone.`;
+
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+}
+
+function closePaymentDeleteModal() {
+
+    const modal = document.getElementById("paymentDeleteModal");
+
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+
+    modal.dataset.paymentId = "";
 }
 
 
@@ -1494,7 +1871,7 @@ function showErrorMessages() {
         messageRow(5, "Unable to load purchases.");
 
     document.getElementById("paymentsTable").innerHTML =
-        messageRow(8, "Unable to load payments.");
+        messageRow(10, "Unable to load payments.");
 
     document.getElementById("usersTable").innerHTML =
         messageRow(7, "Unable to load users.");
@@ -2414,5 +2791,124 @@ async function deleteCustomerRecord(customerID) {
     `;
 
     document.head.appendChild(style);
+
+})();
+
+(function createPaymentDeleteModal() {
+
+    if (document.getElementById("paymentDeleteModal")) return;
+
+    const modal = document.createElement("div");
+
+    modal.id = "paymentDeleteModal";
+    modal.setAttribute("aria-hidden", "true");
+
+    modal.innerHTML = `
+        <div class="delete-modal-content">
+
+            <button type="button"
+                class="delete-modal-close"
+                id="closePaymentDeleteModal">×</button>
+
+            <div class="delete-modal-icon">!</div>
+
+            <span class="delete-modal-label">DELETE PAYMENT</span>
+
+            <h2>Are you sure?</h2>
+
+            <p id="paymentDeleteMessage">
+                This action cannot be undone.
+            </p>
+
+            <div class="delete-modal-actions">
+
+                <button type="button"
+                    id="cancelPaymentDelete">
+                    Cancel
+                </button>
+
+                <button type="button"
+                    id="confirmPaymentDelete">
+                    Delete Payment
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    function closeModal() {
+        closePaymentDeleteModal();
+    }
+
+    document.getElementById("closePaymentDeleteModal")
+        .addEventListener("click", closeModal);
+
+    document.getElementById("cancelPaymentDelete")
+        .addEventListener("click", closeModal);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) closeModal();
+    });
+
+    document.getElementById("confirmPaymentDelete")
+        .addEventListener("click", async function() {
+
+            const paymentID = modal.dataset.paymentId;
+
+            if (!paymentID) return;
+
+            this.disabled = true;
+            this.textContent = "Deleting...";
+
+            try {
+
+                const response = await authFetch(
+                    `${API.payments}/${paymentID}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    throw new Error(
+                        error || "Payment could not be deleted."
+                    );
+                }
+
+                closeModal();
+
+                editingPaymentID = null;
+
+                if (paymentSearchMode) {
+                    paymentSearchMode = false;
+                    searchedPayment = null;
+
+                    document.getElementById("paymentSearch").value = "";
+                }
+
+                await loadDashboard();
+
+                showToast("Payment deleted successfully!");
+
+            } catch(error) {
+
+                console.error("Delete Payment Error:", error);
+
+                showToast(error.message, "error");
+
+            } finally {
+
+                this.disabled = false;
+                this.textContent = "Delete Payment";
+            }
+        });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeModal();
+    });
 
 })();

@@ -460,36 +460,129 @@
 
 </section>
 
-            <section class="content-section" id="payments">
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">FINANCIAL OVERVIEW</span>
-                        <h2>Payments</h2>
-                        <p>View payment records and outstanding balances.</p>
-                    </div>
-                    <span class="record-count" id="paymentCount">0 Records</span>
-                </div>
-                <div class="panel">
-                    <div class="panel-header">
-                        <div>
-                            <span class="eyebrow">PAYMENT ACTIVITY</span>
-                            <h3>Payment Records</h3>
-                        </div>
-                    </div>
-                    <div class="table-wrapper">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>PAYMENT ID</th><th>PURCHASE ID</th><th>CUSTOMER</th><th>TOTAL AMOUNT</th><th>PAID</th><th>REMAINING</th><th>METHOD</th><th>STATUS</th>
-                                </tr>
-                            </thead>
-                            <tbody id="paymentsTable">
-                                <tr><td colspan="8">Loading...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
+
+<section class="content-section" id="payments">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">FINANCIAL OVERVIEW</span>
+            <h2>Payments</h2>
+            <p>Manage customer payments and outstanding balances.</p>
+        </div>
+
+        <span class="record-count" id="paymentCount">0 Records</span>
+    </div>
+
+    <div class="panel purchase-form-panel">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">NEW TRANSACTION</span>
+                <h3>Make Payment</h3>
+            </div>
+        </div>
+
+        <form id="addPaymentForm" class="payment-form">
+
+            <div class="purchase-field">
+                <label for="newPaymentID">Payment ID</label>
+                <input type="number" id="newPaymentID" min="1" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newPaymentPurchaseID">Purchase ID</label>
+                <input type="number" id="newPaymentPurchaseID" min="1" required>
+            </div>
+
+            <div class="purchase-field">
+            <label for="newPaymentCustomerName">Customer Name</label>
+<input type="text" id="newPaymentCustomerName" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newTotalAmount">Total Amount (PKR)</label>
+                <input type="number" id="newTotalAmount" min="0.01" step="0.01" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newAmountPaid">Amount Paid (PKR)</label>
+                <input type="number" id="newAmountPaid" min="0" step="0.01" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newPaymentMethod">Payment Method</label>
+                <select id="newPaymentMethod" required>
+                    <option value="Cash">Cash</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newPaymentDate">Payment Date</label>
+                <input type="date" id="newPaymentDate" required>
+            </div>
+
+            <button type="submit" class="purchase-add-btn">
+                + Make Payment
+            </button>
+
+        </form>
+    </div>
+
+    <div class="panel purchase-record-panel">
+
+        <div class="panel-header purchase-toolbar">
+            <div>
+                <span class="eyebrow">DEALERSHIP ACTIVITY</span>
+                <h3>Payment Records</h3>
+            </div>
+
+            <div class="purchase-search">
+                <input
+                    type="number"
+                    id="paymentSearch"
+                    min="1"
+                    placeholder="Search Payment ID"
+                >
+
+                <button type="button" onclick="searchPaymentRecord()">
+                    Search
+                </button>
+
+                <button type="button"
+                        class="purchase-reset-btn"
+                        onclick="resetPaymentSearch()">
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>PAYMENT ID</th>
+                        <th>PURCHASE ID</th>
+                        <th>CUSTOMER</th>
+                        <th>TOTAL AMOUNT</th>
+                        <th>PAID</th>
+                        <th>REMAINING</th>
+                        <th>METHOD</th>
+                        <th>PAYMENT DATE</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+
+                <tbody id="paymentsTable">
+                    <tr><td colspan="10">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
 
             <section class="content-section" id="users">
                 <div class="section-heading">
