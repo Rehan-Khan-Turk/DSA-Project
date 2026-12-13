@@ -9,17 +9,13 @@ import java.util.List;
 @RequestMapping("/api/purchases")
 @CrossOrigin(origins = "*")
 public class PurchaseController {
-
     private final PurchaseDB purchaseDB;
-
     public PurchaseController() {
         DatabaseService databaseService = new DatabaseService();
         this.purchaseDB = databaseService.getPurchaseDB();
     }
-
     @PostMapping
     public ResponseEntity<String> addPurchase(@RequestBody purchase p) {
-
         boolean result = purchaseDB.addPurchase(p);
 
         if (result) {
