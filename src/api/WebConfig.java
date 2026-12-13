@@ -16,7 +16,8 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/api/**")
                 .excludePathPatterns(
-                        "/api/users/login"
-                );
+    "/api/users/login",
+    "/api/users/validate-session"
+);
     }
 }

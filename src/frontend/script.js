@@ -30,18 +30,83 @@ function showLogin() {
     if (password) password.value = "";
 }
 
+
 function showAdminDashboard(user) {
     loggedInUser = user;
+
+const customerToolbar = document.getElementById("customerManagementToolbar");
+const customerForm = document.getElementById("customerManagementForm");
+
+if (customerToolbar) {
+    customerToolbar.style.display =
+        String(user.role || "").toLowerCase() === "customer"
+            ? "none"
+            : "";
+}
+
+if (customerForm) {
+    customerForm.style.display =
+        String(user.role || "").toLowerCase() === "customer"
+            ? "none"
+            : "";
+}
+
+
+const vehicleFormPanel = document.querySelector(".vehicle-form-panel");
+
+if (vehicleFormPanel) {
+    const role = String(user.role || "").trim().toLowerCase();
+
+    vehicleFormPanel.style.display =
+        role === "admin" || role === "manager" ? "" : "none";
+}
+
 
     document.getElementById("loginScreen").style.display = "none";
     document.getElementById("appContainer").style.display = "block";
 
     document.getElementById("profileName").textContent =
-        user.name || user.username || "Administrator";
+        user.name || user.username || "User";
 
     document.getElementById("profileRole").textContent =
-        user.role || "Admin";
+        user.role || "Unknown Role";
+
+    // Apply navigation permissions according to the user's role
+    document.querySelectorAll(".nav-link").forEach(link => {
+        const allowedRoles = (link.dataset.roles || "")
+            .split(",")
+            .map(role => role.trim().toLowerCase());
+
+        const userRole = String(user.role || "").trim().toLowerCase();
+
+        link.style.display = allowedRoles.includes(userRole)
+            ? ""
+            : "none";
+    });
+
+    // Open the first section available to this role
+    const firstAllowedLink = document.querySelector(
+        `.nav-link[data-roles]`
+    );
+
+    if (firstAllowedLink) {
+        const allowedRoles = firstAllowedLink.dataset.roles
+            .split(",")
+            .map(role => role.trim().toLowerCase());
+
+        if (!allowedRoles.includes(String(user.role || "").toLowerCase())) {
+            const nextLink = [...document.querySelectorAll(".nav-link")]
+                .find(link =>
+                    link.style.display !== "none"
+                );
+
+            if (nextLink) {
+                showSection(nextLink.dataset.section);
+            }
+        }
+    }
 }
+
 
 async function authFetch(url, options = {}) {
     if (!sessionToken) {
@@ -131,15 +196,6 @@ document.getElementById("loginForm").addEventListener(
             }
 
             newToken = result.token;
-
-            if (
-                String(result.user.role || "").toLowerCase() !== "admin"
-            ) {
-                throw new Error(
-                    "Access denied. An Admin account is required."
-                );
-            }
-
             sessionToken = result.token;
 
             sessionStorage.setItem(
@@ -324,10 +380,15 @@ async function fetchData(url) {
 // LOAD DASHBOARD
 // =================================
 
+
 async function loadDashboard() {
 
     const connectionStatus = document.getElementById("connectionStatus");
     const refreshBtn = document.getElementById("refreshBtn");
+
+    if (!loggedInUser) return;
+
+    const role = String(loggedInUser.role || "").trim().toLowerCase();
 
     if (connectionStatus) {
         connectionStatus.textContent = "Connecting...";
@@ -340,19 +401,38 @@ async function loadDashboard() {
 
     try {
 
-        const [
-            customers,
-            vehicles,
-            purchases,
-            payments,
-            users
-        ] = await Promise.all([
-            fetchData(API.customers),
-            fetchData(API.vehicles),
-            fetchData(API.purchases),
-            fetchData(API.payments),
-            fetchData(API.users)
-        ]);
+        let customers = [];
+        let vehicles = [];
+        let purchases = [];
+        let payments = [];
+        let users = [];
+
+        const requests = [];
+
+        if (role === "admin" || role === "manager" || role === "sales staff") {
+            requests.push(
+                fetchData(API.customers).then(data => customers = data)
+            );
+        }
+
+        requests.push(
+            fetchData(API.vehicles).then(data => vehicles = data)
+        );
+
+        if (role === "admin" || role === "manager" || role === "sales staff") {
+            requests.push(
+                fetchData(API.purchases).then(data => purchases = data),
+                fetchData(API.payments).then(data => payments = data)
+            );
+        }
+
+        if (role === "admin") {
+            requests.push(
+                fetchData(API.users).then(data => users = data)
+            );
+        }
+
+        await Promise.all(requests);
 
         database = {
             customers,
@@ -362,12 +442,18 @@ async function loadDashboard() {
             users
         };
 
-        renderDashboard();
+        if (role !== "customer") {
+            renderDashboard();
+        }
+
         renderCustomers();
         renderVehicles();
         renderPurchases();
         renderPayments();
-        renderUsers();
+
+        if (role === "admin") {
+            renderUsers();
+        }
 
         if (connectionStatus) {
             connectionStatus.textContent = "Oracle Database Connected";
@@ -403,6 +489,7 @@ async function loadDashboard() {
         }
     }
 }
+
 
 
 // =================================
@@ -493,6 +580,11 @@ function renderVehicles() {
     const filterValue = filterInput
         ? filterInput.value
         : "all";
+        const role = String(loggedInUser?.role || "").toLowerCase();
+
+const canManageVehicles = role === "admin" || role === "manager";
+const canUpdateAvailability =
+    canManageVehicles || role === "sales staff";
 
     const filteredVehicles = database.vehicles.filter(vehicle => {
 
@@ -595,44 +687,64 @@ function renderVehicles() {
                                         </div>
                                     `
                                     : `
-                                        <div class="vehicle-actions">
+                                        
+<div class="vehicle-actions">
 
-                                            <button
-                                                type="button"
-                                                class="action-btn btn-edit"
-                                                onclick="startVehicleEdit(${vehicleID})"
-                                            >
-                                                Edit Price
-                                            </button>
+    ${
+        canManageVehicles
+            ? `
+                <button
+                    type="button"
+                    class="action-btn btn-edit"
+                    onclick="startVehicleEdit(${vehicleID})"
+                >
+                    Edit Price
+                </button>
+            `
+            : ""
+    }
 
-                                            <button
-                                                type="button"
-                                                class="action-btn ${
-                                                    vehicle.available
-                                                        ? "btn-sold"
-                                                        : "btn-available"
-                                                }"
-                                                onclick="updateVehicleAvailability(
-                                                    ${vehicleID},
-                                                    ${!vehicle.available}
-                                                )"
-                                            >
-                                                ${
-                                                    vehicle.available
-                                                        ? "Mark as Sold"
-                                                        : "Mark Available"
-                                                }
-                                            </button>
+    ${
+        canUpdateAvailability
+            ? `
+                <button
+                    type="button"
+                    class="action-btn ${
+                        vehicle.available ? "btn-sold" : "btn-available"
+                    }"
+                    onclick="updateVehicleAvailability(
+                        ${vehicleID},
+                        ${!vehicle.available}
+                    )"
+                >
+                    ${vehicle.available ? "Mark as Sold" : "Mark Available"}
+                </button>
+            `
+            : ""
+    }
 
-                                            <button
-                                                type="button"
-                                                class="action-btn btn-delete"
-                                                onclick="deleteVehicle(${vehicleID})"
-                                            >
-                                                Delete
-                                            </button>
+    ${
+        canManageVehicles
+            ? `
+                <button
+                    type="button"
+                    class="action-btn btn-delete"
+                    onclick="deleteVehicle(${vehicleID})"
+                >
+                    Delete
+                </button>
+            `
+            : ""
+    }
 
-                                        </div>
+    ${
+        !canManageVehicles && !canUpdateAvailability
+            ? `<span>View Only</span>`
+            : ""
+    }
+
+</div>
+
                                     `
                             }
                         </td>
@@ -877,6 +989,8 @@ let purchaseSearchMode = false;
 function renderPurchases() {
 
     const purchases = database.purchases;
+    const role = String(loggedInUser?.role || "").trim().toLowerCase();
+const canManagePurchases = role === "admin" || role === "manager";
 
     document.getElementById("purchaseCount").textContent =
         `${purchases.length} Records`;
@@ -978,11 +1092,23 @@ function renderPurchases() {
                                     : `
                                         <div class="purchase-actions">
 
-                                            <button
-                                                class="purchase-edit-btn"
-                                                onclick="startPurchaseEdit(${purchaseID})">
-                                                Edit
-                                            </button>
+                                        ${
+    canManagePurchases
+        ? `
+            <button
+                class="purchase-edit-btn"
+                onclick="startPurchaseEdit(${purchaseID})">
+                Edit
+            </button>
+
+            <button
+                class="purchase-delete-btn"
+                onclick="deletePurchaseRecord(${purchaseID})">
+                Delete
+            </button>
+        `
+        : `<span>View Only</span>`
+}
 
                                             <button
                                                 class="purchase-delete-btn"
@@ -1400,8 +1526,14 @@ let searchedPayment = null;
 function renderPayments() {
 
     const payments = paymentSearchMode
+    
         ? (searchedPayment ? [searchedPayment] : [])
         : database.payments;
+
+            const role = String(loggedInUser?.role || "").trim().toLowerCase();
+
+    const canManagePayments =
+        role === "admin" || role === "manager";
 
     document.getElementById("paymentCount").textContent =
         `${payments.length} Records`;
@@ -1522,16 +1654,22 @@ function renderPayments() {
                                     `
                                     : `
                                         <div class="payment-actions">
-                                            <button class="payment-edit-btn"
-                                                onclick="startPaymentEdit(${paymentID})">
-                                                Edit
-                                            </button>
+    ${
+        canManagePayments
+            ? `
+                <button class="payment-edit-btn"
+                    onclick="startPaymentEdit(${paymentID})">
+                    Edit
+                </button>
 
-                                            <button class="payment-delete-btn"
-                                                onclick="deletePaymentRecord(${paymentID})">
-                                                Delete
-                                            </button>
-                                        </div>
+                <button class="payment-delete-btn"
+                    onclick="deletePaymentRecord(${paymentID})">
+                    Delete
+                </button>
+            `
+            : `<span>View Only</span>`
+    }
+</div>
                                     `
                             }
                         </td>
@@ -1699,7 +1837,12 @@ function resetPaymentSearch() {
 }
 
 function startPaymentEdit(paymentID) {
-
+    if (!["admin", "manager"].includes(
+    String(loggedInUser?.role || "").trim().toLowerCase()
+)) {
+    showToast("You are not allowed to edit payments.", "error");
+    return;
+}
     editingPaymentID = paymentID;
 
     renderPayments();
@@ -1717,6 +1860,12 @@ function cancelPaymentEdit() {
 }
 
 async function savePaymentEdit(paymentID) {
+    if (!["admin", "manager"].includes(
+    String(loggedInUser?.role || "").trim().toLowerCase()
+)) {
+    showToast("You are not allowed to update payments.", "error");
+    return;
+}
 
     const customerName =
         document.getElementById("editCustomerName").value.trim();
@@ -1793,6 +1942,12 @@ async function savePaymentEdit(paymentID) {
 
 
 function deletePaymentRecord(paymentID) {
+    if (!["admin", "manager"].includes(
+    String(loggedInUser?.role || "").trim().toLowerCase()
+)) {
+    showToast("You are not allowed to delete payments.", "error");
+    return;
+}
 
     const modal = document.getElementById("paymentDeleteModal");
 
@@ -2417,7 +2572,8 @@ document.getElementById("addVehicleForm").addEventListener(
 );
 
 
-function initializeApplication() {
+
+async function initializeApplication() {
 
     const savedToken = sessionStorage.getItem("veltrixToken");
 
@@ -2425,13 +2581,26 @@ function initializeApplication() {
 
         sessionToken = savedToken;
 
-        showAdminDashboard({
-            name: "Administrator",
-            username: "admin",
-            role: "Admin"
-        });
+        try {
 
-        loadDashboard();
+            const response = await authFetch(
+                `${API.users}/validate-session`
+            );
+
+            if (!response.ok) {
+                throw new Error("Session validation failed.");
+            }
+
+            const user = await response.json();
+
+            showAdminDashboard(user);
+
+        } catch (error) {
+
+            console.error("Session Restore Error:", error);
+
+            showLogin();
+        }
 
     } else {
 

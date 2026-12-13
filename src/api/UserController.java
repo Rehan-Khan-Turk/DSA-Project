@@ -1,6 +1,4 @@
-
 package src.api;
-
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import src.database.UserDB;
@@ -82,22 +80,33 @@ public class UserController {
         return ResponseEntity.status(401).body("Invalid or inactive session.");
     }
 
-    @GetMapping("/validate-session")
-    public ResponseEntity<String> validateSession(
-            @RequestHeader("X-Session-Token") String token) {
 
-        if (token == null || token.trim().isEmpty()) {
-            return ResponseEntity.badRequest().body("Session token is required.");
-        }
+@GetMapping("/validate-session")
+public ResponseEntity<?> validateSession(
+        @RequestHeader("X-Session-Token") String token) {
 
-        boolean valid = sessionDB.validateSession(token);
-
-        if (valid) {
-            return ResponseEntity.ok("Session is valid.");
-        }
-
-        return ResponseEntity.status(401).body("Session is invalid or expired.");
+    if (token == null || token.trim().isEmpty()) {
+        return ResponseEntity.badRequest()
+                .body("Session token is required.");
     }
+
+    Integer userID = sessionDB.getUserIdByToken(token);
+
+    if (userID == null) {
+        return ResponseEntity.status(401)
+                .body("Session is invalid or expired.");
+    }
+
+    user currentUser = userDB.searchUser(userID);
+
+    if (currentUser == null || !currentUser.isActive()) {
+        return ResponseEntity.status(401)
+                .body("User account is inactive or unavailable.");
+    }
+
+    return ResponseEntity.ok(new UserResponse(currentUser));
+}
+
 
     @GetMapping
     public ResponseEntity<List<UserResponse>> viewAllUsers() {

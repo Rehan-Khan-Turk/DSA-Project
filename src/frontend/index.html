@@ -67,14 +67,46 @@
                 </span>
             </a>
 
-            <nav class="navigation">
-                <a href="#" class="nav-link active" data-section="dashboard">Overview</a>
-                <a href="#" class="nav-link" data-section="vehicles">Inventory</a>
-                <a href="#" class="nav-link" data-section="customers">Customers</a>
-                <a href="#" class="nav-link" data-section="purchases">Purchases</a>
-                <a href="#" class="nav-link" data-section="payments">Payments</a>
-                <a href="#" class="nav-link" data-section="users">Users</a>
-            </nav>
+
+<nav class="navigation">
+    <a href="#" class="nav-link active"
+    data-section="dashboard"
+    data-roles="Admin,Manager,Sales Staff">
+        Overview
+    </a>
+
+    <a href="#" class="nav-link"
+    data-section="vehicles"
+    data-roles="Admin,Manager,Sales Staff,Customer">
+        Inventory
+    </a>
+
+    <a href="#" class="nav-link"
+    data-section="customers"
+    data-roles="Admin,Manager,Sales Staff">
+        Customers
+    </a>
+
+    <a href="#" class="nav-link"
+    data-section="purchases"
+    data-roles="Admin,Manager,Sales Staff">
+        Purchases
+    </a>
+
+    <a href="#" class="nav-link"
+    data-section="payments"
+    data-roles="Admin,Manager,Sales Staff">
+        Payments
+    </a>
+
+    <a href="#"
+    class="nav-link"
+    data-section="users"
+    data-roles="Admin">
+    Users
+</a>
+</nav>
+
 
             <div class="topbar-right">
                 <div class="system-status">

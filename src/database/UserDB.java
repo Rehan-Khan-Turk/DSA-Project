@@ -1,4 +1,3 @@
-
 package src.database;
 import src.Models.user;
 import java.sql.Connection;
@@ -10,7 +9,6 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
 public class UserDB {
     private static final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
