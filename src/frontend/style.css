@@ -2522,3 +2522,288 @@ PURCHASE MANAGEMENT
 #confirmPaymentDelete:hover {
     background: #ed354b;
 }
+
+/* USER MANAGEMENT */
+
+.user-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px 16px;
+    padding: 20px 22px 28px;
+}
+
+.user-form .purchase-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.user-form .purchase-field label {
+    color: #858585;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+
+.user-form .purchase-field input,
+.user-form .purchase-field select {
+    width: 100%;
+    height: 43px;
+    padding: 0 13px;
+    border: 1px solid #252b3b;
+    border-radius: 8px;
+    outline: none;
+    background: #151b29;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.user-form .purchase-field input:focus,
+.user-form .purchase-field select:focus {
+    border-color: #e92749;
+    box-shadow: 0 0 0 3px rgba(233, 39, 73, 0.12);
+}
+
+.user-form .purchase-add-btn {
+    grid-column: 1;
+    width: 100%;
+    min-height: 43px;
+    border: none;
+    border-radius: 7px;
+    background: #e92749;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.user-form .purchase-add-btn:hover {
+    background: #ff3658;
+}
+
+/* USER TABLE */
+
+#users .table-wrapper {
+    overflow-x: auto;
+}
+
+#users table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+#users table thead {
+    background: #1b1b1b;
+}
+
+#users table th {
+    padding: 15px 12px;
+    color: #929292;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#users table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #292929;
+    color: #d6d6d6;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#users table tbody tr:hover {
+    background: #171717;
+}
+
+/* USER EDIT INPUTS */
+
+.user-edit-input {
+    width: 100%;
+    min-width: 90px;
+    height: 34px;
+    padding: 6px 9px;
+    border: 1px solid #30394d;
+    border-radius: 6px;
+    outline: none;
+    background: #151b29;
+    color: white;
+    font-size: 11px;
+}
+
+.user-edit-input:focus {
+    border-color: #38b8e8;
+}
+
+/* USER ACTIONS */
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.user-actions button {
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.user-edit-btn {
+    border: 1px solid #1685a9;
+    background: rgba(22, 133, 169, 0.16);
+    color: #64c8ed;
+}
+
+.user-save-btn {
+    border: 1px solid #239c70;
+    background: rgba(35, 156, 112, 0.16);
+    color: #50d6a1;
+}
+
+.user-cancel-btn {
+    border: 1px solid #555;
+    background: #202020;
+    color: #ccc;
+}
+
+.user-delete-btn {
+    border: 1px solid #a83c51;
+    background: rgba(168, 60, 81, 0.15);
+    color: #f17b91;
+}
+
+@media (max-width: 1000px) {
+    .user-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .user-form {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .user-form .purchase-add-btn {
+        grid-column: 1;
+    }
+}
+
+/* =================================
+   USER DELETE MODAL
+================================= */
+
+#userDeleteModal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(6px);
+    padding: 20px;
+}
+
+#userDeleteModal.active {
+    display: flex;
+}
+
+#userDeleteModal .payment-delete-content {
+    width: 100%;
+    max-width: 420px;
+    padding: 35px;
+    background: #111111;
+    border: 1px solid #292929;
+    border-top: 3px solid #ed1b3b;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    animation: userModalEnter 0.25s ease;
+}
+
+#userDeleteModal .payment-delete-icon {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(237, 27, 59, 0.13);
+    border: 1px solid #ed1b3b;
+    color: #ed1b3b;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+#userDeleteModal h2 {
+    color: #ffffff;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+#userDeleteModal p {
+    color: #a5a5a5;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+}
+
+#userDeleteModal .payment-delete-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+#userDeleteModal .payment-delete-actions button {
+    padding: 12px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+#userDeleteModal .payment-delete-actions button:first-child {
+    background: #1c1c1c;
+    border: 1px solid #444;
+    color: #ffffff;
+}
+
+#userDeleteModal .payment-delete-actions button:first-child:hover {
+    background: #303030;
+}
+
+#userDeleteModal #confirmUserDeleteBtn {
+    background: #ed1b3b;
+    border: 1px solid #ed1b3b;
+    color: white;
+}
+
+#userDeleteModal #confirmUserDeleteBtn:hover {
+    background: #c91430;
+}
+
+#userDeleteModal button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@keyframes userModalEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

@@ -9,6 +9,8 @@ public class user {
     private String phone;
     private String role;
     private boolean active;
+    public user() {
+}
     public user(int UserID, String username, String name, String email, String password, String phone, String role) {
         setUserID(UserID);
         setUsername(username);

@@ -1820,38 +1820,414 @@ function closePaymentDeleteModal() {
 // USERS
 // =================================
 
+let userSearchMode = false;
+let editingUserID = null;
+
 function renderUsers() {
 
-    const users = database.users;
+    const users = database.users || [];
 
     document.getElementById("userCount").textContent =
         `${users.length} Records`;
 
-    document.getElementById("usersTable").innerHTML =
-        users.length
-            ? users.map(user => `
+    const table = document.getElementById("usersTable");
+
+    table.innerHTML = users.length
+        ? users.map(user => {
+
+            const isEditing = editingUserID === user.userID;
+
+            return `
                 <tr>
                     <td>${safe(user.userID)}</td>
                     <td>${safe(user.username)}</td>
-                    <td>${safe(user.name)}</td>
-                    <td>${safe(user.email)}</td>
-                    <td>${safe(user.phone)}</td>
-                    <td>${safe(user.role)}</td>
+
+                    <td>
+                        ${isEditing
+                            ? `<input class="user-edit-input" id="editUserName"
+                                value="${safe(user.name)}">`
+                            : safe(user.name)}
+                    </td>
+
+                    <td>
+                        ${isEditing
+                            ? `<input class="user-edit-input" id="editUserEmail"
+                                value="${safe(user.email)}">`
+                            : safe(user.email)}
+                    </td>
+
+                    <td>
+                        ${isEditing
+                            ? `<input class="user-edit-input" id="editUserPhone"
+                                value="${safe(user.phone)}">`
+                            : safe(user.phone)}
+                    </td>
+
+                    <td>
+                        ${isEditing
+                            ? `
+                                <select class="user-edit-input" id="editUserRole">
+                                    <option ${user.role === "Admin" ? "selected" : ""}>Admin</option>
+                                    <option ${user.role === "Manager" ? "selected" : ""}>Manager</option>
+                                    <option ${user.role === "Sales Staff" ? "selected" : ""}>Sales Staff</option>
+                                    <option ${user.role === "Customer" ? "selected" : ""}>Customer</option>
+                                </select>
+                            `
+                            : safe(user.role)}
+                    </td>
+
                     <td>
                         <span class="status-badge ${
-                            user.active
-                                ? "status-active"
-                                : "status-inactive"
+                            user.active ? "status-active" : "status-inactive"
                         }">
                             ${user.active ? "Active" : "Inactive"}
                         </span>
                     </td>
+
+                    <td class="user-actions">
+                        ${isEditing
+                            ? `
+                                <button class="user-save-btn"
+                                    onclick="saveUserChanges(${user.userID})">
+                                    Save
+                                </button>
+
+                                <button class="user-cancel-btn"
+                                    onclick="cancelUserEdit()">
+                                    Cancel
+                                </button>
+                            `
+                            : `
+                                <button class="user-edit-btn"
+                                    onclick="editUserRecord(${user.userID})">
+                                    Edit
+                                </button>
+
+                                <button class="user-delete-btn"
+                                    onclick="deleteUserRecord(${user.userID})">
+                                    Delete
+                                </button>
+                            `
+                        }
+                    </td>
                 </tr>
-            `).join("")
-            : messageRow(7, "No users found.");
+            `;
+
+        }).join("")
+        : messageRow(8, "No users found.");
+}
+
+// =================================
+// ADD USER
+// =================================
+
+document.getElementById("addUserForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const user = {
+        userID: Number(document.getElementById("newUserID").value),
+        username: document.getElementById("newUsername").value.trim(),
+        name: document.getElementById("newUserName").value.trim(),
+        email: document.getElementById("newUserEmail").value.trim(),
+        password: document.getElementById("newUserPassword").value,
+        phone: document.getElementById("newUserPhone").value.trim(),
+        role: document.getElementById("newUserRole").value,
+        active: true
+    };
+
+    if (!user.userID || !user.username || !user.name ||
+        !user.email || !user.password || !user.phone || !user.role) {
+
+        showToast("Please fill in all user fields.", "error");
+        return;
+    }
+
+    if (user.password.length < 8) {
+        showToast("Password must be at least 8 characters.", "error");
+        return;
+    }
+
+    try {
+
+        const response = await authFetch(API.users, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(user)
+        });
+
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || "Could not add user.");
+        }
+
+        this.reset();
+
+        await loadDashboard();
+
+        showToast("User added successfully!");
+
+    } catch(error) {
+
+        console.error("Add User Error:", error);
+
+        showToast(error.message || "Could not add user.", "error");
+    }
+});
+
+// =================================
+// SEARCH USER
+// =================================
+
+async function searchUserRecord() {
+
+    const userID = document.getElementById("userSearch").value.trim();
+
+    if (!userID) {
+        showToast("Please enter a User ID.", "error");
+        return;
+    }
+
+    try {
+
+        const response = await authFetch(`${API.users}/${userID}`);
+
+        if (!response.ok) {
+            throw new Error("User not found.");
+        }
+
+        const user = await response.json();
+
+        database.users = [user];
+
+        userSearchMode = true;
+
+        editingUserID = null;
+
+        renderUsers();
+
+        showToast("User found successfully!");
+
+    } catch(error) {
+
+        console.error("Search User Error:", error);
+
+        database.users = [];
+
+        renderUsers();
+
+        showToast(error.message || "Could not find user.", "error");
+    }
 }
 
 
+// =================================
+// RESET USER SEARCH
+// =================================
+
+async function resetUserSearch() {
+
+    document.getElementById("userSearch").value = "";
+
+    userSearchMode = false;
+
+    editingUserID = null;
+
+    await loadDashboard();
+}
+// =================================
+// EDIT USER
+// =================================
+
+function editUserRecord(userID) {
+
+    editingUserID = userID;
+
+    renderUsers();
+}
+
+
+// =================================
+// CANCEL USER EDIT
+// =================================
+
+function cancelUserEdit() {
+
+    editingUserID = null;
+
+    renderUsers();
+}
+
+
+// =================================
+// SAVE USER CHANGES
+// =================================
+
+async function saveUserChanges(userID) {
+
+    const updatedUser = {
+        name: document.getElementById("editUserName").value.trim(),
+        email: document.getElementById("editUserEmail").value.trim(),
+        phone: document.getElementById("editUserPhone").value.trim(),
+        role: document.getElementById("editUserRole").value
+    };
+
+    if (!updatedUser.name || !updatedUser.email || !updatedUser.phone) {
+        showToast("Please fill in all fields.", "error");
+        return;
+    }
+
+    try {
+
+        const response = await authFetch(`${API.users}/${userID}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedUser)
+        });
+
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || "Could not update user.");
+        }
+
+        editingUserID = null;
+
+        await loadDashboard();
+
+        showToast("User updated successfully!");
+
+    } catch(error) {
+
+        console.error("Update User Error:", error);
+
+        showToast(error.message || "Could not update user.", "error");
+    }
+}
+// =================================
+// USER DELETE MODAL
+// =================================
+
+let pendingDeleteUserID = null;
+
+function deleteUserRecord(userID) {
+
+    if (loggedInUser && Number(loggedInUser.userID) === Number(userID)) {
+        showToast("You cannot delete your own logged-in account.", "error");
+        return;
+    }
+
+    pendingDeleteUserID = userID;
+
+    let modal = document.getElementById("userDeleteModal");
+
+    if (!modal) {
+
+        modal = document.createElement("div");
+
+        modal.id = "userDeleteModal";
+        modal.className = "payment-delete-modal";
+
+        modal.innerHTML = `
+            <div class="payment-delete-content">
+
+                <div class="payment-delete-icon">!</div>
+
+                <h2>Delete User?</h2>
+
+                <p id="userDeleteMessage"></p>
+
+                <div class="payment-delete-actions">
+
+                    <button onclick="closeUserDeleteModal()">
+                        Cancel
+                    </button>
+
+                    <button id="confirmUserDeleteBtn"
+                        onclick="confirmUserDelete()">
+                        Delete User
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+    }
+
+    document.getElementById("userDeleteMessage").textContent =
+        `You are about to delete User ID ${userID}. This action cannot be undone.`;
+
+    modal.classList.add("active");
+}
+
+
+// =================================
+// CLOSE USER DELETE MODAL
+// =================================
+
+function closeUserDeleteModal() {
+
+    const modal = document.getElementById("userDeleteModal");
+
+    if (modal) {
+        modal.classList.remove("active");
+    }
+
+    pendingDeleteUserID = null;
+}
+
+
+// =================================
+// CONFIRM USER DELETE
+// =================================
+
+async function confirmUserDelete() {
+
+    if (pendingDeleteUserID === null) return;
+
+    const userID = pendingDeleteUserID;
+
+    const button = document.getElementById("confirmUserDeleteBtn");
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+
+    try {
+
+        const response = await authFetch(`${API.users}/${userID}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || "Could not delete user.");
+        }
+
+        closeUserDeleteModal();
+
+        editingUserID = null;
+
+        await loadDashboard();
+
+        showToast("User deleted successfully!");
+
+    } catch(error) {
+
+        console.error("Delete User Error:", error);
+
+        showToast(error.message || "Could not delete user.", "error");
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Delete User";
+    }
+}
 // =================================
 // ERROR MESSAGES
 // =================================

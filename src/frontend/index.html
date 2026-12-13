@@ -584,36 +584,141 @@
 </section>
 
 
-            <section class="content-section" id="users">
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">ACCESS MANAGEMENT</span>
-                        <h2>System Users</h2>
-                        <p>View registered system users.</p>
-                    </div>
-                    <span class="record-count" id="userCount">0 Records</span>
-                </div>
-                <div class="panel">
-                    <div class="panel-header">
-                        <div>
-                            <span class="eyebrow">ADMINISTRATION</span>
-                            <h3>User Directory</h3>
-                        </div>
-                    </div>
-                    <div class="table-wrapper">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>USER ID</th><th>USERNAME</th><th>NAME</th><th>EMAIL</th><th>PHONE</th><th>ROLE</th><th>STATUS</th>
-                                </tr>
-                            </thead>
-                            <tbody id="usersTable">
-                                <tr><td colspan="7">Loading...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
+           
+<section class="content-section" id="users">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">ACCESS MANAGEMENT</span>
+            <h2>System Users</h2>
+            <p>Manage dealership accounts and user permissions.</p>
+        </div>
+
+        <span class="record-count" id="userCount">0 Records</span>
+    </div>
+
+    <div class="panel purchase-form-panel">
+
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">NEW ACCOUNT</span>
+                <h3>Add New User</h3>
+                <p>Register a new system user.</p>
+            </div>
+        </div>
+
+        <form id="addUserForm" class="user-form">
+
+            <div class="purchase-field">
+                <label for="newUserID">User ID</label>
+                <input type="number" id="newUserID" min="1" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newUsername">Username</label>
+                <input type="text" id="newUsername" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newUserName">Full Name</label>
+                <input type="text" id="newUserName" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newUserEmail">Email</label>
+                <input type="email" id="newUserEmail" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newUserPassword">Password</label>
+                <input type="password" id="newUserPassword" minlength="8" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newUserPhone">Phone</label>
+                <input type="text" id="newUserPhone" required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="newUserRole">Role</label>
+                <select id="newUserRole" required>
+                    <option value="">Select Role</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Sales Staff">Sales Staff</option>
+                    <option value="Customer">Customer</option>
+                </select>
+            </div>
+
+            <button type="submit" class="purchase-add-btn">
+                + Add User
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="panel purchase-record-panel">
+
+        <div class="panel-header purchase-toolbar">
+
+            <div>
+                <span class="eyebrow">ACCESS DIRECTORY</span>
+                <h3>Registered Users</h3>
+            </div>
+
+            <div class="purchase-search">
+
+                <input
+                    type="number"
+                    id="userSearch"
+                    min="1"
+                    placeholder="Search User ID">
+
+                <button type="button" onclick="searchUserRecord()">
+                    Search
+                </button>
+
+                <button
+                    type="button"
+                    class="purchase-reset-btn"
+                    onclick="resetUserSearch()">
+                    Reset
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>USER ID</th>
+                        <th>USERNAME</th>
+                        <th>NAME</th>
+                        <th>EMAIL</th>
+                        <th>PHONE</th>
+                        <th>ROLE</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="usersTable">
+                    <tr>
+                        <td colspan="8">Loading users...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
 
             <footer class="footer">
                 <span>VELTRIX MOTORS © 2026</span>
