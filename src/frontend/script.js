@@ -586,30 +586,33 @@ const canManageVehicles = role === "admin" || role === "manager";
 const canUpdateAvailability =
     canManageVehicles || role === "sales staff";
 
-    const filteredVehicles = database.vehicles.filter(vehicle => {
+const filteredVehicles = database.vehicles.filter(vehicle => {
 
-        const matchesSearch = [
-            vehicle.vehicleID,
-            vehicle.make,
-            vehicle.model,
-            vehicle.licensePlate
-        ].some(value =>
-            String(value ?? "").toLowerCase().includes(searchTerm)
+    const matchesSearch = [
+        vehicle.vehicleID,
+        vehicle.make,
+        vehicle.model,
+        vehicle.licensePlate
+    ].some(value =>
+        String(value ?? "").toLowerCase().includes(searchTerm)
+    );
+
+    const matchesFilter =
+        filterValue === "all" ||
+        (
+            filterValue === "available" &&
+            vehicle.available === true
+        ) ||
+        (
+            filterValue === "sold" &&
+            vehicle.available === false
         );
 
-        const matchesFilter =
-            filterValue === "all" ||
-            (
-                filterValue === "available" &&
-                vehicle.available === true
-            ) ||
-            (
-                filterValue === "sold" &&
-                vehicle.available === false
-            );
+    const matchesRole =
+        role !== "customer" || vehicle.available === true;
 
-        return matchesSearch && matchesFilter;
-    });
+    return matchesSearch && matchesFilter && matchesRole;
+});
 
     document.getElementById("vehicleCount").textContent =
         `${filteredVehicles.length} Records`;
