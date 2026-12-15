@@ -38,17 +38,25 @@ public class VehicleController {
         return ResponseEntity.ok(vehicleDB.viewAllVehicles());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<?> searchVehicle(@PathVariable int id) {
+@GetMapping("/{id}")
+public ResponseEntity<?> searchVehicle(
+        @PathVariable int id,
+        jakarta.servlet.http.HttpServletRequest request) {
 
-        Vehicle v = vehicleDB.searchVehicleByID(id);
+    Vehicle v = vehicleDB.searchVehicleByID(id);
 
-        if (v == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(v);
+    if (v == null) {
+        return ResponseEntity.notFound().build();
     }
+
+    String role = (String) request.getAttribute("authenticatedUserRole");
+
+    if ("Customer".equalsIgnoreCase(role) && !v.isAvailable()) {
+        return ResponseEntity.notFound().build();
+    }
+
+    return ResponseEntity.ok(v);
+}
 
     @PutMapping("/{id}/price")
     public ResponseEntity<String> updateVehiclePrice(
