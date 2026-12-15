@@ -1312,6 +1312,12 @@ function resetPurchaseSearch() {
 // =================================
 
 function startPurchaseEdit(purchaseID) {
+    if (!["admin", "manager"].includes(
+    String(loggedInUser?.role || "").trim().toLowerCase()
+)) {
+    showToast("You are not allowed to edit purchases.", "error");
+    return;
+}
 
     editingPurchaseID = purchaseID;
 
@@ -1344,6 +1350,12 @@ function cancelPurchaseEdit() {
 
 
 async function savePurchaseEdit(oldPurchaseID) {
+    if (!["admin", "manager"].includes(
+    String(loggedInUser?.role || "").trim().toLowerCase()
+)) {
+    showToast("You are not allowed to update purchases.", "error");
+    return;
+}
 
     const purchaseID = Number(
         document.getElementById("editPurchaseID").value
@@ -1430,6 +1442,12 @@ async function savePurchaseEdit(oldPurchaseID) {
 let pendingDeletePurchaseID = null;
 
 function deletePurchaseRecord(purchaseID) {
+    if (!["admin", "manager"].includes(
+    String(loggedInUser?.role || "").trim().toLowerCase()
+)) {
+    showToast("You are not allowed to delete purchases.", "error");
+    return;
+}
 
     pendingDeletePurchaseID = purchaseID;
 
@@ -1463,6 +1481,12 @@ function closePurchaseDeleteModal() {
 // =================================
 
 async function confirmPurchaseDelete() {
+    if (!["admin", "manager"].includes(
+    String(loggedInUser?.role || "").trim().toLowerCase()
+)) {
+    showToast("You are not allowed to delete purchases.", "error");
+    return;
+}
 
     if (pendingDeletePurchaseID === null) return;
 
