@@ -1109,13 +1109,6 @@ const canManagePurchases = role === "admin" || role === "manager";
         `
         : `<span>View Only</span>`
 }
-
-                                            <button
-                                                class="purchase-delete-btn"
-                                                onclick="deletePurchaseRecord(${purchaseID})">
-                                                Delete
-                                            </button>
-
                                         </div>
                                     `
                             }
@@ -2785,6 +2778,8 @@ let editingCustomerID = null;
 
 function renderCustomers() {
     const table = document.getElementById("customersTable");
+    const role = String(loggedInUser?.role || "").trim().toLowerCase();
+const canDeleteCustomers = role === "admin" || role === "manager";
     if (!table) return;
 
     const searchBox =
@@ -2877,8 +2872,12 @@ function renderCustomers() {
                                 <button onclick="startCustomerEdit(${id})"
                                     type="button">Edit</button>
 
-                                <button onclick="deleteCustomerRecord(${id})"
-                                    type="button">Delete</button>
+                                ${
+    canDeleteCustomers
+        ? `<button onclick="deleteCustomerRecord(${id})"
+            type="button">Delete</button>`
+        : ""
+}
                             `}
                     </td>
                 </tr>
