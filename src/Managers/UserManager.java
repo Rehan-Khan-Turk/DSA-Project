@@ -1,21 +1,22 @@
+
 package src.Managers;
 
-import java.util.ArrayList;
+import java.util.LinkedList;
 import src.Models.user;
 
 public class UserManager {
 
-    private ArrayList<user> users;
+    private LinkedList<user> users;
 
     public UserManager() {
-        users = new ArrayList<>();
+        users = new LinkedList<>();
     }
 
-    public ArrayList<user> getUsers() {
+    public LinkedList<user> getUsers() {
         return users;
     }
 
-    public void setUsers(ArrayList<user> users) {
+    public void setUsers(LinkedList<user> users) {
         this.users = users;
     }
 
@@ -49,7 +50,7 @@ public class UserManager {
         }
     }
 
-     public user searchUserByID(int id) {
+    public user searchUserByID(int id) {
         for (user user : users) {
             if (user.getUserID() == id) {
                 return user;
@@ -72,6 +73,4 @@ public class UserManager {
         System.out.println("User deleted successfully!");
         return true;
     }
-
-
 }
