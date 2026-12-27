@@ -1,13 +1,15 @@
-package src.Managers;
-import java.util.ArrayList;
 
+package src.Managers;
+
+import java.util.LinkedList;
 import src.Models.Vehicle;
 
 public class VehicleManager {
-    private ArrayList<Vehicle> vehicles;
+
+    private LinkedList<Vehicle> vehicles;
 
     public VehicleManager() {
-        vehicles = new ArrayList<>();
+        vehicles = new LinkedList<>();
     }
 
     public boolean addVehicle(Vehicle vehicle) {
@@ -23,24 +25,26 @@ public class VehicleManager {
         return true;
 
     }
-    public void viewallVehicles(){
-        if(vehicles.isEmpty()){
+
+    public void viewallVehicles() {
+        if (vehicles.isEmpty()) {
             System.out.println("No vehicles available.");
             return;
         }
-            for (Vehicle vehicle : vehicles) {
-                System.out.println("-------------------------");
-                System.out.println(vehicle);
-            }
-        
+        for (Vehicle vehicle : vehicles) {
+            System.out.println("-------------------------");
+            System.out.println(vehicle);
+        }
+
     }
+
     public Vehicle searchVehicleByID(int id) {
         for (Vehicle vehicle : vehicles) {
             if (vehicle.getVehicleID() == id) {
                 return vehicle;
             }
         }
-        
+
         return null;
     }
 
@@ -74,7 +78,7 @@ public class VehicleManager {
         return true;
     }
 
-     public boolean deleteVehicle(int id) {
+    public boolean deleteVehicle(int id) {
 
         Vehicle vehicle = searchVehicleByID(id);
 
@@ -92,7 +96,5 @@ public class VehicleManager {
         System.out.println("Vehicle deleted successfully!");
         return true;
     }
-
-
 
 }
