@@ -4,7 +4,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 public class DBConnection {
     private static final String URL =
-        "jdbc:oracle:thin:@//localhost:1521/freepdb1";
+         "jdbc:oracle:thin:@//100.67.98.113:1521/freepdb1";
     private static final String USERNAME = "system";
     private static final String PASSWORD = "SYS";
     public static Connection getConnection() {
