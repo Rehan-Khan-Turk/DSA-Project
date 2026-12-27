@@ -19,6 +19,7 @@ public class DatabaseService {
         userDB = new UserDB();
         sessionDB = new SessionDB();
         activityLogDB = new ActivityLogDB();
+        customerRegistrationDB = new CustomerRegistrationDB();
     }
 
     public CustomerDB getCustomerDB() {
@@ -47,5 +48,11 @@ public class DatabaseService {
 
     public ActivityLogDB getActivityLogDB() {
         return activityLogDB;
+    }
+
+    private final CustomerRegistrationDB customerRegistrationDB;
+
+    public CustomerRegistrationDB getCustomerRegistrationDB() {
+        return customerRegistrationDB;
     }
 }
