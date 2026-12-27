@@ -1,20 +1,28 @@
+
 package src.Managers;
+
 import src.Models.customer;
-import java.util.ArrayList;
+import java.util.LinkedList;
+
 public class CustomerManager {
-    private ArrayList<customer> customers;
+
+    private LinkedList<customer> customers;
+
     public CustomerManager() {
-        customers = new ArrayList<>();
+        customers = new LinkedList<>();
     }
+
     public void addCustomer(customer customer) {
         customers.add(customer);
     }
+
     public void displayCustomers() {
         for (customer customer : customers) {
             customer.displaycustomerdetails();
             System.out.println();
         }
     }
+
     public customer searchCustomer(int customerid) {
         for (customer customer : customers) {
             if (customer.getcustomerid() == customerid) {
@@ -23,6 +31,7 @@ public class CustomerManager {
         }
         return null;
     }
+
     public void updateCustomerPhone(int customerid, String phone) {
         customer customer = searchCustomer(customerid);
         if (customer != null) {
@@ -32,6 +41,7 @@ public class CustomerManager {
             System.out.println("Customer not found.");
         }
     }
+
     public void updateCustomerEmail(int customerid, String email) {
         customer customer = searchCustomer(customerid);
         if (customer != null) {
@@ -41,6 +51,7 @@ public class CustomerManager {
             System.out.println("Customer not found.");
         }
     }
+
     public void updateCustomerAddress(int customerid, String address) {
         customer customer = searchCustomer(customerid);
         if (customer != null) {
@@ -50,6 +61,7 @@ public class CustomerManager {
             System.out.println("Customer not found.");
         }
     }
+
     public void deleteCustomer(int customerid) {
         customer customer = searchCustomer(customerid);
         if (customer != null) {
