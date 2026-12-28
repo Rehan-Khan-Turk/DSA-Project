@@ -12,19 +12,29 @@ import java.util.List;
 
 public class PurchaseDB {
 
-    public boolean addPurchase(purchase p) {
+ 
+public boolean addPurchase(purchase p) {
 
-        String sql = "INSERT INTO PURCHASES " +
-                "(PURCHASEID, CUSTOMERID, VEHICLEID, PURCHASEDATE, AMOUNT) " +
-                "VALUES (?, ?, ?, ?, ?)";
+    String insertPurchase = "INSERT INTO PURCHASES " +
+            "(PURCHASEID, CUSTOMERID, VEHICLEID, PURCHASEDATE, AMOUNT) " +
+            "VALUES (?, ?, ?, ?, ?)";
 
-        try (Connection con = DBConnection.getConnection()) {
+    String updateVehicle = "UPDATE VEHICLES " +
+            "SET AVAILABLE = 'N' " +
+            "WHERE VEHICLEID = ? AND AVAILABLE = 'Y'";
 
-            if (con == null) {
-                throw new RuntimeException("Database connection unavailable.");
-            }
+    try (Connection con = DBConnection.getConnection()) {
 
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
+        if (con == null) {
+            throw new RuntimeException("Database connection unavailable.");
+        }
+
+        try {
+            // Start transaction
+            con.setAutoCommit(false);
+
+            // Step 1: Insert purchase
+            try (PreparedStatement ps = con.prepareStatement(insertPurchase)) {
 
                 ps.setInt(1, p.getPurchaseID());
                 ps.setInt(2, p.getCustomerID());
@@ -32,13 +42,49 @@ public class PurchaseDB {
                 ps.setDate(4, Date.valueOf(p.getPurchaseDate()));
                 ps.setDouble(5, p.getAmount());
 
-                return ps.executeUpdate() > 0;
+                ps.executeUpdate();
             }
 
-        } catch (SQLException e) {
-            throw new RuntimeException("Error adding purchase: " + e.getMessage(), e);
+            // Step 2: Update vehicle availability
+            try (PreparedStatement ps = con.prepareStatement(updateVehicle)) {
+
+                ps.setInt(1, p.getVehicleID());
+
+                int updated = ps.executeUpdate();
+
+                if (updated == 0) {
+                    throw new RuntimeException(
+                        "Vehicle not found or already sold."
+                    );
+                }
+            }
+
+            // Step 3: Save both operations
+            con.commit();
+
+            return true;
+
+        } catch (Exception e) {
+
+            // Undo both operations if anything fails
+            con.rollback();
+
+            throw new RuntimeException(
+                "Purchase failed: " + e.getMessage(), e
+            );
+
+        } finally {
+            con.setAutoCommit(true);
         }
+
+    } catch (SQLException e) {
+
+        throw new RuntimeException(
+            "Database error: " + e.getMessage(), e
+        );
     }
+}
+
 
     public List<purchase> viewAllPurchases() {
 
@@ -174,15 +220,14 @@ public boolean updatePurchase(
             }
 
     } catch (SQLException e) {
-
-    System.out.println("========== PURCHASE INSERT ERROR ==========");
+    System.out.println("========== PURCHASE DELETE ERROR ==========");
     System.out.println("Error Message: " + e.getMessage());
     System.out.println("Oracle Error Code: " + e.getErrorCode());
     System.out.println("SQL State: " + e.getSQLState());
 
     e.printStackTrace();
 
-    throw new RuntimeException("Error adding purchase: " + e.getMessage(), e);
+    throw new RuntimeException("Error deleting purchase: " + e.getMessage(), e);
 }
     }
 }
