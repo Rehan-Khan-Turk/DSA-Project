@@ -258,18 +258,69 @@ public user authenticateCustomer(String name, String email, String enteredPasswo
         }
     }
 
-    public boolean deleteUser(int userID) {
-        String sql = "DELETE FROM APP_USERS WHERE USERID = ?";
-        try (Connection con = DBConnection.getConnection()) {
-            if (con == null) {
-                throw new RuntimeException("Database connection unavailable.");
-            }
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setInt(1, userID);
-                return ps.executeUpdate() > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting user: " + e.getMessage(), e);
+   public boolean deleteUser(int userID) {
+
+    String deleteSessions =
+            "DELETE FROM USER_SESSIONS WHERE USERID = ?";
+
+    String deleteUser =
+            "DELETE FROM APP_USERS WHERE USERID = ?";
+
+    try (Connection con = DBConnection.getConnection()) {
+
+        if (con == null) {
+            throw new RuntimeException("Database connection unavailable.");
         }
+
+        boolean originalAutoCommit = con.getAutoCommit();
+
+        try {
+            con.setAutoCommit(false);
+
+            try {
+                // Step 1: Delete associated sessions
+                try (PreparedStatement ps =
+                             con.prepareStatement(deleteSessions)) {
+
+                    ps.setInt(1, userID);
+                    ps.executeUpdate();
+                }
+
+                // Step 2: Delete user
+                int deleted;
+
+                try (PreparedStatement ps =
+                             con.prepareStatement(deleteUser)) {
+
+                    ps.setInt(1, userID);
+                    deleted = ps.executeUpdate();
+                }
+
+                if (deleted == 0) {
+                    con.rollback();
+                    return false;
+                }
+
+                // Step 3: Commit both operations
+                con.commit();
+
+                return true;
+
+            } catch (Exception e) {
+
+                con.rollback();
+
+                throw new RuntimeException(
+                        "Error deleting user: " + e.getMessage(), e);
+            }
+
+        } finally {
+            con.setAutoCommit(originalAutoCommit);
+        }
+
+    } catch (SQLException e) {
+
+        throw new RuntimeException(
+                "Database error deleting user: " + e.getMessage(), e);
     }
 }
