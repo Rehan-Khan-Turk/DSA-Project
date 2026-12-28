@@ -2807,3 +2807,9 @@ PURCHASE MANAGEMENT
         transform: translateY(0) scale(1);
     }
 }
+
+/* Authentication Form Visibility Fix */
+
+.login-form[hidden] {
+    display: none !important;
+}

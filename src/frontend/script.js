@@ -3483,3 +3483,208 @@ async function deleteCustomerRecord(customerID) {
     });
 
 })();
+
+// ==========================================
+// VELTRIX MOTORS - AUTH MODE SWITCHING
+// ==========================================
+
+const authForms = {
+    staff: document.getElementById("loginForm"),
+    customer: document.getElementById("customerLoginForm"),
+    signup: document.getElementById("customerSignupForm")
+};
+
+const authButtons = {
+    staff: document.getElementById("staffModeBtn"),
+    customer: document.getElementById("customerModeBtn"),
+    signup: document.getElementById("signupModeBtn")
+};
+
+function showAuthMode(mode) {
+
+    Object.keys(authForms).forEach(key => {
+        authForms[key].hidden = key !== mode;
+        authButtons[key].classList.toggle("active", key === mode);
+    });
+
+    const heading = document.getElementById("loginHeading");
+    const eyebrow = document.getElementById("loginEyebrow");
+    const description = document.getElementById("loginDescription");
+
+    if (mode === "staff") {
+        eyebrow.textContent = "SECURE ADMIN ACCESS";
+        heading.textContent = "Welcome Back.";
+        description.textContent =
+            "Sign in to access the Veltrix Motors management system.";
+    }
+
+    else if (mode === "customer") {
+        eyebrow.textContent = "CUSTOMER ACCESS";
+        heading.textContent = "Welcome Back.";
+        description.textContent =
+            "Sign in to explore the Veltrix Motors collection.";
+    }
+
+    else if (mode === "signup") {
+        eyebrow.textContent = "CUSTOMER REGISTRATION";
+        heading.textContent = "Join Veltrix.";
+        description.textContent =
+            "Create your customer account to get started.";
+    }
+}
+
+authButtons.staff.addEventListener("click", () => showAuthMode("staff"));
+authButtons.customer.addEventListener("click", () => showAuthMode("customer"));
+authButtons.signup.addEventListener("click", () => showAuthMode("signup"));
+
+
+// ==========================================
+// CUSTOMER SIGNUP
+// ==========================================
+
+authForms.signup.addEventListener("submit", async function (e) {
+
+    e.preventDefault();
+
+    const message = document.getElementById("customerSignupMessage");
+    const button = document.getElementById("customerSignupButton");
+
+    message.textContent = "";
+
+    const customerData = {
+        name: document.getElementById("signupName").value.trim(),
+        email: document.getElementById("signupEmail").value.trim(),
+        password: document.getElementById("signupPassword").value,
+        phone: document.getElementById("signupPhone").value.trim(),
+        address: document.getElementById("signupAddress").value.trim(),
+        cnic: document.getElementById("signupCnic").value.trim()
+    };
+
+    try {
+
+        button.disabled = true;
+
+        const originalText = button.innerHTML;
+        button.textContent = "CREATING ACCOUNT...";
+
+        const response = await fetch(`${API.customers}/register`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(customerData)
+        });
+
+        const result = await response.text();
+
+        if (!response.ok) {
+            throw new Error(result || "Registration failed.");
+        }
+
+        message.style.color = "green";
+        message.textContent = "Account created successfully! Please login.";
+
+        document.getElementById("customerLoginName").value =
+            customerData.name;
+
+        document.getElementById("customerLoginEmail").value =
+            customerData.email;
+
+        authForms.signup.reset();
+
+        setTimeout(() => {
+            showAuthMode("customer");
+        }, 1200);
+
+        button.innerHTML = originalText;
+
+    } catch (error) {
+
+        message.style.color = "red";
+        message.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.innerHTML = "CREATE CUSTOMER ACCOUNT <span>↗</span>";
+
+    }
+
+});
+
+
+// ==========================================
+// CUSTOMER LOGIN
+// ==========================================
+
+authForms.customer.addEventListener("submit", async function (e) {
+
+    e.preventDefault();
+
+    const errorMessage = document.getElementById("customerLoginError");
+    const button = document.getElementById("customerLoginButton");
+
+    errorMessage.textContent = "";
+
+    const loginData = {
+        name: document.getElementById("customerLoginName").value.trim(),
+        email: document.getElementById("customerLoginEmail").value.trim(),
+        password: document.getElementById("customerLoginPassword").value
+    };
+
+    try {
+
+        button.disabled = true;
+        button.textContent = "SIGNING IN...";
+
+        const response = await fetch(`${API.users}/customer-login`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(loginData)
+        });
+
+        const responseText = await response.text();
+
+let result = {};
+
+try {
+    result = responseText ? JSON.parse(responseText) : {};
+} catch {
+    result = { message: responseText };
+}
+
+if (!response.ok) {
+    throw new Error(
+        result.message || "Invalid login credentials."
+    );
+}
+
+if (!result.token || !result.user) {
+    throw new Error("Invalid login response from server.");
+}
+
+        sessionToken = result.token;
+
+        sessionStorage.setItem("veltrixToken", result.token);
+
+        authForms.customer.reset();
+
+        showAdminDashboard(result.user);
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        errorMessage.textContent =
+            error.message || "Customer login failed.";
+
+    } finally {
+
+        button.disabled = false;
+        button.innerHTML = "CUSTOMER SIGN IN <span>↗</span>";
+
+    }
+
+});
