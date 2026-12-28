@@ -6,7 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 public class CustomerDB {
@@ -42,7 +42,7 @@ public class CustomerDB {
 
     public List<customer> viewAllCustomers() {
 
-        List<customer> customers = new ArrayList<>();
+        List<customer> customers = new LinkedList<>();
 
         String sql = "SELECT * FROM CAR_CUSTOMERS";
 
