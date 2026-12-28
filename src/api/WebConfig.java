@@ -10,14 +10,15 @@ public class WebConfig implements WebMvcConfigurer {
     public WebConfig(AuthInterceptor authInterceptor) {
         this.authInterceptor = authInterceptor;
     }
-
-    @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(authInterceptor)
-                .addPathPatterns("/api/**")
-                .excludePathPatterns(
-    "/api/users/login",
-    "/api/users/validate-session"
-);
-    }
+@Override
+public void addInterceptors(InterceptorRegistry registry) {
+    registry.addInterceptor(authInterceptor)
+            .addPathPatterns("/api/**")
+            .excludePathPatterns(
+                    "/api/users/login",
+                    "/api/users/validate-session",
+                    "/api/customers/register"
+            );
 }
+    }
+

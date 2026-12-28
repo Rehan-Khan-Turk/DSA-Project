@@ -7,6 +7,7 @@ import src.database.CustomerDB;
 import src.database.DatabaseService;
 import src.Models.customer;
 import java.util.List;
+import src.database.CustomerRegistrationDB;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -14,11 +15,51 @@ import java.util.List;
 public class CustomerController {
 
     private final CustomerDB customerDB;
+    private final CustomerRegistrationDB customerRegistrationDB;
 
     public CustomerController() {
         DatabaseService databaseService = new DatabaseService();
         this.customerDB = databaseService.getCustomerDB();
+        this.customerRegistrationDB = databaseService.getCustomerRegistrationDB();
     }
+    @PostMapping("/register")
+public ResponseEntity<String> registerCustomer(
+        @RequestBody CustomerRegistrationRequest request) {
+
+    if (request.getName() == null ||
+            request.getEmail() == null ||
+            request.getPassword() == null ||
+            request.getPhone() == null ||
+            request.getAddress() == null ||
+            request.getCnic() == null) {
+
+        return ResponseEntity.badRequest()
+                .body("All registration fields are required.");
+    }
+
+    try {
+        boolean result = customerRegistrationDB.registerCustomer(
+                request.getName().trim(),
+                request.getEmail().trim(),
+                request.getPassword(),
+                request.getPhone().trim(),
+                request.getAddress().trim(),
+                request.getCnic().trim()
+        );
+
+        if (result) {
+            return ResponseEntity.ok(
+                    "Customer registered successfully!"
+            );
+        }
+
+        return ResponseEntity.badRequest()
+                .body("Registration failed.");
+
+    } catch (RuntimeException e) {
+        return ResponseEntity.badRequest().body(e.getMessage());
+    }
+}
 
     @PostMapping
     public ResponseEntity<String> addCustomer(@RequestBody customer c) {
@@ -82,4 +123,62 @@ public class CustomerController {
 
         return ResponseEntity.notFound().build();
     }
+
+    public static class CustomerRegistrationRequest {
+
+    private String name;
+    private String email;
+    private String password;
+    private String phone;
+    private String address;
+    private String cnic;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getCnic() {
+        return cnic;
+    }
+
+    public void setCnic(String cnic) {
+        this.cnic = cnic;
+    }
+}
 }
