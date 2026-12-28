@@ -324,3 +324,4 @@ public user authenticateCustomer(String name, String email, String enteredPasswo
                 "Database error deleting user: " + e.getMessage(), e);
     }
 }
+}
