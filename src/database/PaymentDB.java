@@ -1,4 +1,3 @@
-
 package src.database;
 
 import src.Models.payment;
@@ -7,7 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Date;
-import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 public class PaymentDB {
@@ -53,7 +52,7 @@ public class PaymentDB {
 
     public List<payment> viewAllPayments() {
 
-        List<payment> payments = new ArrayList<>();
+        List<payment> payments = new LinkedList<>();
 
         String sql = "SELECT * FROM PAYMENTS ORDER BY PAYMENTID";
 
