@@ -65,6 +65,49 @@ public class UserController {
         return ResponseEntity.ok(new LoginResponse(token, u));
     }
 
+    @PostMapping("/customer-login")
+public ResponseEntity<?> customerLogin(@RequestBody CustomerLoginRequest request) {
+
+    if (request.getName() == null ||
+            request.getName().trim().isEmpty() ||
+            request.getEmail() == null ||
+            request.getEmail().trim().isEmpty() ||
+            request.getPassword() == null ||
+            request.getPassword().isEmpty()) {
+
+        return ResponseEntity.badRequest()
+                .body("Name, email and password are required.");
+    }
+
+    user customer = userDB.authenticateCustomer(
+            request.getName().trim(),
+            request.getEmail().trim(),
+            request.getPassword()
+    );
+
+    if (customer == null) {
+        return ResponseEntity.status(401)
+                .body("Invalid customer credentials or inactive account.");
+    }
+
+    byte[] tokenBytes = new byte[32];
+    secureRandom.nextBytes(tokenBytes);
+
+    String token = Base64.getUrlEncoder()
+            .withoutPadding()
+            .encodeToString(tokenBytes);
+
+    boolean sessionCreated =
+            sessionDB.createSession(customer.getUserID(), token);
+
+    if (!sessionCreated) {
+        return ResponseEntity.internalServerError()
+                .body("Could not create login session.");
+    }
+
+    return ResponseEntity.ok(new LoginResponse(token, customer));
+}
+
     @PostMapping("/logout")
     public ResponseEntity<String> logout(@RequestHeader("X-Session-Token") String token) {
         if (token == null || token.trim().isEmpty()) {
@@ -182,6 +225,37 @@ public ResponseEntity<?> validateSession(
             this.password = password;
         }
     }
+
+    public static class CustomerLoginRequest {
+
+    private String name;
+    private String email;
+    private String password;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+}
 
     public static class LoginResponse {
         private String token;

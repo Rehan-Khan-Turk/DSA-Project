@@ -17,7 +17,8 @@ public void addInterceptors(InterceptorRegistry registry) {
             .excludePathPatterns(
                     "/api/users/login",
                     "/api/users/validate-session",
-                    "/api/customers/register"
+                    "/api/customers/register",
+                    "/api/users/customer-login"
             );
 }
     }

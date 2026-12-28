@@ -94,6 +94,93 @@ public class UserDB {
         }
     }
 
+
+public user authenticateCustomer(String name, String email, String enteredPassword) {
+
+    String sql = "SELECT * FROM APP_USERS " +
+            "WHERE LOWER(NAME) = LOWER(?) " +
+            "AND LOWER(EMAIL) = LOWER(?) " +
+            "AND ROLE = 'Customer'";
+
+    try (Connection con = DBConnection.getConnection()) {
+
+        if (con == null) {
+            throw new RuntimeException("Database connection unavailable.");
+        }
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, name);
+            ps.setString(2, email);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (!rs.next()) {
+                    return null;
+                }
+
+                String storedPassword = rs.getString("PASSWORD");
+
+                if (!"Y".equalsIgnoreCase(rs.getString("ACTIVE"))) {
+                    return null;
+                }
+
+                boolean passwordMatches;
+
+                if (isBCryptPassword(storedPassword)) {
+                    passwordMatches = passwordEncoder.matches(
+                            enteredPassword, storedPassword);
+                } else {
+                    passwordMatches = MessageDigest.isEqual(
+                            storedPassword.getBytes(StandardCharsets.UTF_8),
+                            enteredPassword.getBytes(StandardCharsets.UTF_8));
+                }
+
+                if (!passwordMatches) {
+                    return null;
+                }
+
+                int userID = rs.getInt("USERID");
+
+                if (!isBCryptPassword(storedPassword)) {
+                    String newHash = passwordEncoder.encode(enteredPassword);
+
+                    String updateSQL =
+                            "UPDATE APP_USERS SET PASSWORD = ? WHERE USERID = ?";
+
+                    try (PreparedStatement updatePS =
+                                 con.prepareStatement(updateSQL)) {
+                        updatePS.setString(1, newHash);
+                        updatePS.setInt(2, userID);
+                        updatePS.executeUpdate();
+                    }
+                }
+
+                user customer = new user(
+                        userID,
+                        rs.getString("USERNAME"),
+                        rs.getString("NAME"),
+                        rs.getString("EMAIL"),
+                        isBCryptPassword(storedPassword)
+                                ? storedPassword
+                                : passwordEncoder.encode(enteredPassword),
+                        rs.getString("PHONE"),
+                        rs.getString("ROLE")
+                );
+
+                customer.setActive(true);
+                return customer;
+            }
+        }
+
+    } catch (SQLException e) {
+        throw new RuntimeException(
+                "Error authenticating customer: " + e.getMessage(), e);
+    }
+}
+
+
+
     public List<user> viewAllUsers() {
         List<user> users = new ArrayList<>();
         String sql = "SELECT * FROM APP_USERS";
