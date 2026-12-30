@@ -200,32 +200,94 @@ public class PurchaseDB {
         }
     }
 
-    public boolean deletePurchase(int purchaseID) {
+    
+public boolean deletePurchase(int purchaseID) {
 
-        String sql = "DELETE FROM PURCHASES WHERE PURCHASEID = ?";
+    String findVehicle =
+            "SELECT VEHICLEID FROM PURCHASES WHERE PURCHASEID = ?";
 
-        try (Connection con = DBConnection.getConnection()) {
+    String deletePayments =
+            "DELETE FROM PAYMENTS WHERE PURCHASEID = ?";
 
-            if (con == null) {
-                throw new RuntimeException("Database connection unavailable.");
-            }
+    String deletePurchase =
+            "DELETE FROM PURCHASES WHERE PURCHASEID = ?";
 
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
+    String restoreVehicle =
+            "UPDATE VEHICLES SET AVAILABLE = 'Y' WHERE VEHICLEID = ?";
+
+    try (Connection con = DBConnection.getConnection()) {
+
+        if (con == null) {
+            throw new RuntimeException("Database connection unavailable.");
+        }
+
+        con.setAutoCommit(false);
+
+        try {
+
+            int vehicleID;
+
+            // Step 1: Find the vehicle
+            try (PreparedStatement ps = con.prepareStatement(findVehicle)) {
 
                 ps.setInt(1, purchaseID);
 
-                return ps.executeUpdate() > 0;
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    if (!rs.next()) {
+                        con.rollback();
+                        return false;
+                    }
+
+                    vehicleID = rs.getInt("VEHICLEID");
+                }
             }
 
-        } catch (SQLException e) {
-            System.out.println("========== PURCHASE DELETE ERROR ==========");
-            System.out.println("Error Message: " + e.getMessage());
-            System.out.println("Oracle Error Code: " + e.getErrorCode());
-            System.out.println("SQL State: " + e.getSQLState());
+            // Step 2: Delete associated payments
+            try (PreparedStatement ps = con.prepareStatement(deletePayments)) {
 
-            e.printStackTrace();
+                ps.setInt(1, purchaseID);
+                ps.executeUpdate();
+            }
 
-            throw new RuntimeException("Error deleting purchase: " + e.getMessage(), e);
+            // Step 3: Delete purchase
+            try (PreparedStatement ps = con.prepareStatement(deletePurchase)) {
+
+                ps.setInt(1, purchaseID);
+                ps.executeUpdate();
+            }
+
+            // Step 4: Restore vehicle availability
+            try (PreparedStatement ps = con.prepareStatement(restoreVehicle)) {
+
+                ps.setInt(1, vehicleID);
+                ps.executeUpdate();
+            }
+
+            // Step 5: Commit transaction
+            con.commit();
+
+            return true;
+
+        } catch (Exception e) {
+
+            con.rollback();
+
+            throw new RuntimeException(
+                    "Purchase deletion failed: " + e.getMessage(), e
+            );
+
+        } finally {
+
+            con.setAutoCommit(true);
         }
+
+    } catch (SQLException e) {
+
+        throw new RuntimeException(
+                "Database error: " + e.getMessage(), e
+        );
     }
+}
+
 }

@@ -64,6 +64,21 @@ public ResponseEntity<String> updatePurchase(
     return ResponseEntity.notFound().build();
 }
 
+// DELETE PURCHASE
+@DeleteMapping("/{id}")
+public ResponseEntity<String> deletePurchase(@PathVariable int id) {
+
+    boolean result = purchaseDB.deletePurchase(id);
+
+    if (result) {
+        return ResponseEntity.ok(
+            "Purchase and associated payments deleted successfully!"
+        );
+    }
+
+    return ResponseEntity.notFound().build();
+}
+
 public static class PurchaseUpdateRequest {
 
     private int purchaseID;

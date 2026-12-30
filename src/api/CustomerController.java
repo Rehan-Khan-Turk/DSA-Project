@@ -155,31 +155,41 @@ public class CustomerController {
 
     // DELETE CUSTOMER
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteCustomer(
-            @PathVariable int id,
-            HttpServletRequest request) {
+
+public ResponseEntity<String> deleteCustomer(
+        @PathVariable int id,
+        HttpServletRequest request) {
+
+    try {
 
         boolean result = customerDB.deleteCustomer(id);
 
-        if (result) {
-            Integer userID = (Integer)
-                    request.getAttribute("authenticatedUserID");
-
-            if (userID != null) {
-                activityLogDB.addActivityLog(
-                    userID,
-                    "CUSTOMER_DELETED",
-                    "CUSTOMER",
-                    id,
-                    "Customer ID " + id + " deleted."
-                );
-            }
-
-            return ResponseEntity.ok("Customer deleted successfully!");
+        if (!result) {
+            return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.notFound().build();
+        Integer userID = (Integer)
+                request.getAttribute("authenticatedUserID");
+
+        if (userID != null) {
+            activityLogDB.addActivityLog(
+                userID,
+                "CUSTOMER_DELETED",
+                "CUSTOMER",
+                id,
+                "Customer ID " + id + " deleted."
+            );
+        }
+
+        return ResponseEntity.ok("Customer deleted successfully!");
+
+    } catch (IllegalStateException e) {
+
+        return ResponseEntity.status(409).body(e.getMessage());
+
     }
+}
+
 
     public static class CustomerRegistrationRequest {
 

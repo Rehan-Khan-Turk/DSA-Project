@@ -150,24 +150,48 @@ public class CustomerDB {
         }
     }
 
-    public boolean deleteCustomer(int customerID) {
+   
+public boolean deleteCustomer(int customerID) {
 
-        String sql = "DELETE FROM CAR_CUSTOMERS WHERE CUSTOMERID = ?";
+    String checkPurchase =
+            "SELECT COUNT(*) FROM PURCHASES WHERE CUSTOMERID = ?";
 
-        try (Connection con = DBConnection.getConnection()) {
+    String deleteCustomer =
+            "DELETE FROM CAR_CUSTOMERS WHERE CUSTOMERID = ?";
 
-            if (con == null) {
-                throw new RuntimeException("Database connection unavailable.");
-            }
+    try (Connection con = DBConnection.getConnection()) {
 
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-
-                ps.setInt(1, customerID);
-                return ps.executeUpdate() > 0;
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting customer: " + e.getMessage(), e);
+        if (con == null) {
+            throw new RuntimeException("Database connection unavailable.");
         }
+
+        // Check purchase history first
+        try (PreparedStatement ps = con.prepareStatement(checkPurchase)) {
+
+            ps.setInt(1, customerID);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next() && rs.getInt(1) > 0) {
+                    throw new IllegalStateException(
+                        "Customer cannot be deleted because purchase history exists."
+                    );
+                }
+            }
+        }
+
+        // Delete customer only if no purchase exists
+        try (PreparedStatement ps = con.prepareStatement(deleteCustomer)) {
+
+            ps.setInt(1, customerID);
+            return ps.executeUpdate() > 0;
+        }
+
+    } catch (SQLException e) {
+        throw new RuntimeException(
+            "Error deleting customer: " + e.getMessage(), e
+        );
     }
+}
+
 }
