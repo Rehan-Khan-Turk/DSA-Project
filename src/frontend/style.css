@@ -2904,3 +2904,29 @@ PURCHASE MANAGEMENT
 #signupModeBtn:hover .signup-arrow {
     transform: translate(3px, -3px);
 }
+/* Back to Sign In Link */
+
+.back-login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 22px;
+    font-size: 13px;
+    color: #999;
+}
+
+#backToSignInBtn {
+    background: transparent;
+    border: none;
+    color: #ed2946;
+    font-weight: 700;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+#backToSignInBtn:hover {
+    color: #ff526b;
+}
