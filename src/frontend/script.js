@@ -4,7 +4,8 @@ const API = {
     purchases: "http://localhost:8080/api/purchases",
     payments: "http://localhost:8080/api/payments",
     users: "http://localhost:8080/api/users",
-    activityLogs: "http://localhost:8080/api/activity-logs"
+    activityLogs: "http://localhost:8080/api/activity-logs",
+    announcements: "http://localhost:8080/api/announcements"
 };
 
 // =================================
@@ -281,7 +282,8 @@ let database = {
     purchases: [],
     payments: [],
     users: [],
-    activityLogs: []
+    activityLogs: [],
+    announcements: []
 };
 
 let editingVehicleID = null;
@@ -408,6 +410,7 @@ async function loadDashboard() {
         let payments = [];
         let users = [];
         let activityLogs = [];
+        let announcements = [];
 
         const requests = [];
 
@@ -431,7 +434,8 @@ async function loadDashboard() {
         if (role === "admin") {
     requests.push(
         fetchData(API.users).then(data => users = data),
-        fetchData(API.activityLogs).then(data => activityLogs = data)
+        fetchData(API.activityLogs).then(data => activityLogs = data),
+        fetchData(API.announcements).then(data => announcements = data)
     );
 }
 
@@ -2482,6 +2486,9 @@ function showSection(sectionName) {
     if (sectionName === "activityLogs") {
         renderActivityLogs();
     }
+    if (sectionName === "announcements") {
+    renderAnnouncements();
+}
 }
 
 
@@ -3499,54 +3506,48 @@ async function deleteCustomerRecord(customerID) {
 
 const authForms = {
     staff: document.getElementById("loginForm"),
-    customer: document.getElementById("customerLoginForm"),
     signup: document.getElementById("customerSignupForm")
 };
 
-const authButtons = {
-    staff: document.getElementById("staffModeBtn"),
-    customer: document.getElementById("customerModeBtn"),
-    signup: document.getElementById("signupModeBtn")
-};
+const signupButton = document.getElementById("signupModeBtn");
 
 function showAuthMode(mode) {
 
-    Object.keys(authForms).forEach(key => {
-        authForms[key].hidden = key !== mode;
-        authButtons[key].classList.toggle("active", key === mode);
-    });
+    authForms.staff.hidden = mode !== "staff";
+    authForms.signup.hidden = mode !== "signup";
 
     const heading = document.getElementById("loginHeading");
     const eyebrow = document.getElementById("loginEyebrow");
     const description = document.getElementById("loginDescription");
 
     if (mode === "staff") {
+
         eyebrow.textContent = "SECURE ADMIN ACCESS";
         heading.textContent = "Welcome Back.";
+
         description.textContent =
             "Sign in to access the Veltrix Motors management system.";
-    }
 
-    else if (mode === "customer") {
-        eyebrow.textContent = "CUSTOMER ACCESS";
-        heading.textContent = "Welcome Back.";
-        description.textContent =
-            "Sign in to explore the Veltrix Motors collection.";
     }
 
     else if (mode === "signup") {
+
         eyebrow.textContent = "CUSTOMER REGISTRATION";
         heading.textContent = "Join Veltrix.";
+
         description.textContent =
             "Create your customer account to get started.";
+
     }
 }
 
-authButtons.staff.addEventListener("click", () => showAuthMode("staff"));
-authButtons.customer.addEventListener("click", () => showAuthMode("customer"));
-authButtons.signup.addEventListener("click", () => showAuthMode("signup"));
-
-
+signupButton.addEventListener("click", () => {
+    showAuthMode("signup");
+});
+document.getElementById("backToSignInBtn").addEventListener("click", () => {
+    showAuthMode("staff");
+});
+showAuthMode("staff");
 // ==========================================
 // CUSTOMER SIGNUP
 // ==========================================
@@ -3755,3 +3756,107 @@ async function loadActivityLogs() {
         showToast("Could not load activity logs.", "error");
     }
 }
+
+function renderAnnouncements() {
+
+    const announcements = database.announcements || [];
+
+    const table = document.getElementById("announcementsTable");
+    const count = document.getElementById("announcementCount");
+
+    if (!table || !count) return;
+
+    count.textContent = `${announcements.length} Records`;
+
+    if (announcements.length === 0) {
+        table.innerHTML = messageRow(6, "No announcements published.");
+        return;
+    }
+
+    table.innerHTML = announcements.map(item => `
+        <tr>
+            <td>${safe(item.announcementId)}</td>
+            <td>${safe(item.title)}</td>
+            <td>${safe(item.message)}</td>
+            <td>${safe(item.priority)}</td>
+            <td>${safe(item.postedBy)}</td>
+            <td>${safe(item.postedDate)}</td>
+        </tr>
+    `).join("");
+}
+
+
+async function loadAnnouncements() {
+
+    const table = document.getElementById("announcementsTable");
+
+    if (!table) return;
+
+    table.innerHTML = messageRow(6, "Loading announcements...");
+
+    try {
+
+        database.announcements = await fetchData(API.announcements);
+
+        renderAnnouncements();
+
+    } catch (error) {
+
+        console.error("Announcement Error:", error);
+
+        table.innerHTML = messageRow(6, "Unable to load announcements.");
+
+        showToast("Could not load announcements.", "error");
+    }
+}
+
+
+document.getElementById("announcementForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const title = document.getElementById("announcementTitle").value.trim();
+        const message = document.getElementById("announcementMessage").value.trim();
+        const priority = document.getElementById("announcementPriority").value;
+
+        if (!title || !message) {
+            showToast("Please complete all announcement fields.", "error");
+            return;
+        }
+
+        try {
+
+            const response = await authFetch(API.announcements, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    title,
+                    message,
+                    priority,
+                    postedBy: loggedInUser.name || loggedInUser.username
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            this.reset();
+
+            await loadAnnouncements();
+
+            showToast("Announcement published successfully!");
+
+        } catch (error) {
+
+            console.error("Publish Announcement Error:", error);
+
+            showToast(error.message || "Could not publish announcement.", "error");
+        }
+    }
+);
+

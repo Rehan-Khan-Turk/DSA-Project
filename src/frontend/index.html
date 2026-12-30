@@ -25,11 +25,14 @@
             <h1 id="loginHeading">Welcome Back.</h1>
             <p class="login-description" id="loginDescription">Sign in to access the Veltrix Motors management system.</p>
 
-            <div class="login-mode-switch" role="group" aria-label="Choose account type">
-                <button type="button" id="staffModeBtn" class="login-mode-btn active">STAFF LOGIN</button>
-                <button type="button" id="customerModeBtn" class="login-mode-btn">CUSTOMER LOGIN</button>
-                <button type="button" id="signupModeBtn" class="login-mode-btn">SIGN UP</button>
-            </div>
+            <div class="login-mode-switch">
+    <div class="signup-link-wrapper">
+    <span>New here?</span>
+    <button type="button" id="signupModeBtn">
+        Create Account <span class="signup-arrow">↗</span>
+    </button>
+</div>
+</div>
 
             <form id="loginForm" class="login-form" data-auth-view="staff">
                 <label for="loginUsername">USERNAME OR EMAIL</label>
@@ -44,24 +47,6 @@
                     SIGN IN <span>↗</span>
                 </button>
             </form>
-
-            <form id="customerLoginForm" class="login-form" data-auth-view="customer" hidden>
-                <label for="customerLoginName">FULL NAME</label>
-                <input type="text" id="customerLoginName" autocomplete="name" placeholder="Enter your full name" required>
-
-                <label for="customerLoginEmail">EMAIL ADDRESS</label>
-                <input type="email" id="customerLoginEmail" autocomplete="email" placeholder="Enter your email" required>
-
-                <label for="customerLoginPassword">PASSWORD</label>
-                <input type="password" id="customerLoginPassword" autocomplete="current-password" placeholder="Enter your password" required>
-
-                <p id="customerLoginError" class="login-error" role="alert"></p>
-
-                <button type="submit" id="customerLoginButton">
-                    CUSTOMER SIGN IN <span>↗</span>
-                </button>
-            </form>
-
             <form id="customerSignupForm" class="login-form" data-auth-view="signup" hidden>
                 <label for="signupName">FULL NAME</label>
                 <input type="text" id="signupName" autocomplete="name" placeholder="Enter your full name" maxlength="100" required>
@@ -86,6 +71,12 @@
                 <button type="submit" id="customerSignupButton">
                     CREATE CUSTOMER ACCOUNT <span>↗</span>
                 </button>
+                <div class="back-login-wrapper">
+    <span>Already have an account?</span>
+    <button type="button" id="backToSignInBtn">
+        Back to Sign In ↗
+    </button>
+</div>
             </form>
 
             <div class="login-foot">
@@ -160,6 +151,12 @@
    data-roles="Admin">
     Activity Logs
    </a>
+   <a href="#"
+   class="nav-link"
+   data-section="announcements"
+   data-roles="Admin">
+    System Announcements
+</a>
 </nav>
 
 
@@ -859,8 +856,102 @@
         </div>
 
     </div>
+</section>
+<section class="content-section" id="announcements">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">DEALERSHIP COMMUNICATION</span>
+            <h2>System Announcements</h2>
+            <p>Publish important updates and notices for your dealership.</p>
+        </div>
+
+        <button class="refresh-btn"
+                onclick="loadAnnouncements()">
+            ↻ Refresh Announcements
+        </button>
+    </div>
+
+    <div class="panel purchase-form-panel">
+
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">NEW NOTICE</span>
+                <h3>Create Announcement</h3>
+            </div>
+        </div>
+
+        <form id="announcementForm" class="purchase-form">
+
+            <div class="purchase-field">
+                <label for="announcementTitle">Title</label>
+                <input type="text"
+                       id="announcementTitle"
+                       maxlength="150"
+                       required>
+            </div>
+
+            <div class="purchase-field">
+                <label for="announcementPriority">Priority</label>
+                <select id="announcementPriority" required>
+                    <option value="NORMAL">Normal</option>
+                    <option value="IMPORTANT">Important</option>
+                    <option value="URGENT">Urgent</option>
+                </select>
+            </div>
+
+            <div class="purchase-field">
+                <label for="announcementMessage">Message</label>
+                <textarea id="announcementMessage"
+                          maxlength="1000"
+                          rows="4"
+                          required></textarea>
+            </div>
+
+            <button type="submit" class="purchase-add-btn">
+                + Publish Announcement
+            </button>
+
+        </form>
+    </div>
+
+    <div class="panel purchase-record-panel">
+
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">COMMUNICATION HISTORY</span>
+                <h3>Published Announcements</h3>
+            </div>
+
+            <span class="record-count"
+                  id="announcementCount">0 Records</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>TITLE</th>
+                        <th>MESSAGE</th>
+                        <th>PRIORITY</th>
+                        <th>POSTED BY</th>
+                        <th>DATE</th>
+                    </tr>
+                </thead>
+
+                <tbody id="announcementsTable">
+                    <tr>
+                        <td colspan="6">Loading announcements...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
 
 </section>
+
 
             <footer class="footer">
                 <span>VELTRIX MOTORS © 2026</span>

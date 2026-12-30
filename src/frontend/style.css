@@ -2827,3 +2827,80 @@ PURCHASE MANAGEMENT
     color: #ffffff !important;
     border-color: #e32636 !important;
 }
+/* SYSTEM ANNOUNCEMENTS FORM */
+
+#announcementForm input,
+#announcementForm select,
+#announcementForm textarea {
+    background: #191919;
+    color: #ffffff;
+    border: 1px solid #383838;
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s ease;
+    box-sizing: border-box;
+}
+
+#announcementForm input:focus,
+#announcementForm select:focus,
+#announcementForm textarea:focus {
+    border-color: #e52343;
+    box-shadow: 0 0 8px rgba(229, 35, 67, 0.2);
+}
+
+#announcementForm select option {
+    background: #191919;
+    color: white;
+}
+
+#announcementForm textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+#announcementForm label {
+    color: #bdbdbd;
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+/* Premium Create Account Link */
+
+.signup-link-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 15px 0 5px;
+    font-size: 13px;
+    color: #999;
+}
+
+#signupModeBtn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #ed2946;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+#signupModeBtn:hover {
+    color: #ff526b;
+}
+
+.signup-arrow {
+    display: inline-block;
+    margin-left: 3px;
+    transition: transform 0.3s ease;
+}
+
+#signupModeBtn:hover .signup-arrow {
+    transform: translate(3px, -3px);
+}
