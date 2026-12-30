@@ -154,7 +154,15 @@
     data-roles="Admin">
         Users
     </a>
+    <a href="#"
+   class="nav-link"
+   data-section="activityLogs"
+   data-roles="Admin">
+    Activity Logs
+   </a>
 </nav>
+
+
 
 
             <div class="topbar-right">
@@ -801,7 +809,58 @@
     </div>
 
 </section>
+<section class="content-section" id="activityLogs">
 
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">SYSTEM MONITORING</span>
+            <h2>Activity Logs</h2>
+            <p>Monitor actions performed by system users.</p>
+        </div>
+
+        <button class="refresh-btn" onclick="loadActivityLogs()">
+            ↻ Refresh Logs
+        </button>
+    </div>
+
+    <div class="panel purchase-record-panel">
+
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">SECURITY & AUDIT</span>
+                <h3>System Activity History</h3>
+            </div>
+
+            <span class="record-count" id="activityLogCount">
+                0 Records
+            </span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>LOG ID</th>
+                        <th>USER ID</th>
+                        <th>ACTION</th>
+                        <th>ENTITY</th>
+                        <th>ENTITY ID</th>
+                        <th>DETAILS</th>
+                        <th>DATE & TIME</th>
+                    </tr>
+                </thead>
+
+                <tbody id="activityLogsTable">
+                    <tr>
+                        <td colspan="7">Loading activity logs...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
 
             <footer class="footer">
                 <span>VELTRIX MOTORS © 2026</span>

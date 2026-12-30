@@ -9,21 +9,23 @@ import java.util.List;
 import java.util.ArrayList;
 import java.security.SecureRandom;
 import java.util.Base64;
+import src.database.ActivityLogDB;
 
 @RestController
 @RequestMapping("/api/users")
 @CrossOrigin(origins = "*")
 public class UserController {
-
+    private final ActivityLogDB activityLogDB;
     private final UserDB userDB;
     private final SessionDB sessionDB;
     private static final SecureRandom secureRandom = new SecureRandom();
 
-    public UserController() {
-        DatabaseService databaseService = new DatabaseService();
-        this.userDB = databaseService.getUserDB();
-        this.sessionDB = databaseService.getSessionDB();
-    }
+public UserController() {
+    DatabaseService databaseService = new DatabaseService();
+    this.userDB = databaseService.getUserDB();
+    this.sessionDB = databaseService.getSessionDB();
+    this.activityLogDB = databaseService.getActivityLogDB();
+}
 
     @PostMapping
     public ResponseEntity<String> addUser(@RequestBody user u) {
@@ -61,7 +63,13 @@ public class UserController {
         if (!sessionCreated) {
             return ResponseEntity.internalServerError().body("Could not create login session.");
         }
-
+        activityLogDB.addActivityLog(
+    u.getUserID(),
+    "LOGIN",
+    "USER",
+    u.getUserID(),
+    u.getname() + " (" + u.getrole() + ") logged in successfully."
+);
         return ResponseEntity.ok(new LoginResponse(token, u));
     }
 
@@ -104,24 +112,49 @@ public ResponseEntity<?> customerLogin(@RequestBody CustomerLoginRequest request
         return ResponseEntity.internalServerError()
                 .body("Could not create login session.");
     }
+    activityLogDB.addActivityLog(
+    customer.getUserID(),
+    "CUSTOMER_LOGIN",
+    "USER",
+    customer.getUserID(),
+    customer.getname() + " logged in successfully."
+);
 
     return ResponseEntity.ok(new LoginResponse(token, customer));
 }
 
-    @PostMapping("/logout")
-    public ResponseEntity<String> logout(@RequestHeader("X-Session-Token") String token) {
-        if (token == null || token.trim().isEmpty()) {
-            return ResponseEntity.badRequest().body("Session token is required.");
-        }
+@PostMapping("/logout")
+public ResponseEntity<String> logout(
+        @RequestHeader("X-Session-Token") String token) {
 
-        boolean result = sessionDB.logout(token);
-
-        if (result) {
-            return ResponseEntity.ok("Logged out successfully.");
-        }
-
-        return ResponseEntity.status(401).body("Invalid or inactive session.");
+    if (token == null || token.trim().isEmpty()) {
+        return ResponseEntity.badRequest()
+                .body("Session token is required.");
     }
+
+    // Get user ID before ending the session
+    Integer userID = sessionDB.getUserIdByToken(token);
+
+    boolean result = sessionDB.logout(token);
+
+    if (result) {
+
+        if (userID != null) {
+            activityLogDB.addActivityLog(
+                userID,
+                "LOGOUT",
+                "USER",
+                userID,
+                "User logged out successfully."
+            );
+        }
+
+        return ResponseEntity.ok("Logged out successfully.");
+    }
+
+    return ResponseEntity.status(401)
+            .body("Invalid or inactive session.");
+}
 
 
 @GetMapping("/validate-session")

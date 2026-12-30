@@ -1,10 +1,10 @@
-
 const API = {
     customers: "http://localhost:8080/api/customers",
     vehicles: "http://localhost:8080/api/vehicles",
     purchases: "http://localhost:8080/api/purchases",
     payments: "http://localhost:8080/api/payments",
-    users: "http://localhost:8080/api/users"
+    users: "http://localhost:8080/api/users",
+    activityLogs: "http://localhost:8080/api/activity-logs"
 };
 
 // =================================
@@ -280,7 +280,8 @@ let database = {
     vehicles: [],
     purchases: [],
     payments: [],
-    users: []
+    users: [],
+    activityLogs: []
 };
 
 let editingVehicleID = null;
@@ -406,6 +407,7 @@ async function loadDashboard() {
         let purchases = [];
         let payments = [];
         let users = [];
+        let activityLogs = [];
 
         const requests = [];
 
@@ -427,10 +429,11 @@ async function loadDashboard() {
         }
 
         if (role === "admin") {
-            requests.push(
-                fetchData(API.users).then(data => users = data)
-            );
-        }
+    requests.push(
+        fetchData(API.users).then(data => users = data),
+        fetchData(API.activityLogs).then(data => activityLogs = data)
+    );
+}
 
         await Promise.all(requests);
 
@@ -439,7 +442,8 @@ async function loadDashboard() {
             vehicles,
             purchases,
             payments,
-            users
+            users,
+            activityLogs
         };
 
         if (role !== "customer") {
@@ -2473,6 +2477,11 @@ function showSection(sectionName) {
 
     selectedSection.classList.add("active");
     selectedLink.classList.add("active");
+
+    // Render Activity Logs when Admin opens the section
+    if (sectionName === "activityLogs") {
+        renderActivityLogs();
+    }
 }
 
 
@@ -3688,3 +3697,61 @@ if (!result.token || !result.user) {
     }
 
 });
+
+function renderActivityLogs() {
+
+    const logs = database.activityLogs || [];
+
+    const table = document.getElementById("activityLogsTable");
+    const count = document.getElementById("activityLogCount");
+
+    if (!table || !count) return;
+
+    count.textContent = `${logs.length} Records`;
+
+    if (logs.length === 0) {
+        table.innerHTML = messageRow(7, "No activity logs found.");
+        return;
+    }
+
+    table.innerHTML = logs.map(log => `
+        <tr>
+            <td>${safe(log.logId)}</td>
+            <td>${safe(log.userId)}</td>
+            <td>${safe(log.action)}</td>
+            <td>${safe(log.entityName)}</td>
+            <td>${safe(log.entityId)}</td>
+            <td>${safe(log.details)}</td>
+            <td>${safe(log.actionDate)}</td>
+        </tr>
+    `).join("");
+}
+
+async function loadActivityLogs() {
+
+    const table = document.getElementById("activityLogsTable");
+
+    if (!table) return;
+
+    table.innerHTML = messageRow(7, "Loading activity logs...");
+
+    try {
+
+        const logs = await fetchData(API.activityLogs);
+
+        database.activityLogs = logs;
+
+        renderActivityLogs();
+
+    } catch (error) {
+
+        console.error("Activity Logs Error:", error);
+
+        table.innerHTML = messageRow(
+            7,
+            "Unable to load activity logs."
+        );
+
+        showToast("Could not load activity logs.", "error");
+    }
+}

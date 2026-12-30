@@ -1,7 +1,14 @@
+
 package src.database;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class ActivityLogDB {
 
@@ -11,6 +18,7 @@ public class ActivityLogDB {
         connection = DBConnection.getConnection();
     }
 
+    // Insert activity log
     public boolean addActivityLog(int userID, String action,
                                   String entityName, int entityID,
                                   String details) {
@@ -19,8 +27,7 @@ public class ActivityLogDB {
                 + "(USERID, ACTION, ENTITY_NAME, ENTITY_ID, DETAILS, ACTION_DATE) "
                 + "VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)";
 
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
             ps.setInt(1, userID);
             ps.setString(2, action);
@@ -36,30 +43,62 @@ public class ActivityLogDB {
         }
     }
 
-    public void viewActivityLogs() {
+    // Get activity logs for website
+    public List<Map<String, Object>> getActivityLogs() {
 
-        String sql = "SELECT * FROM ACTIVITY_LOGS ORDER BY ACTION_DATE DESC";
+        List<Map<String, Object>> logs = new ArrayList<>();
 
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            java.sql.ResultSet rs = ps.executeQuery();
+        String sql = "SELECT LOGID, USERID, ACTION, ENTITY_NAME, "
+                + "ENTITY_ID, DETAILS, ACTION_DATE "
+                + "FROM ACTIVITY_LOGS ORDER BY ACTION_DATE DESC";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                System.out.println("Log ID: " + rs.getInt("LOGID"));
-                System.out.println("User ID: " + rs.getInt("USERID"));
-                System.out.println("Action: " + rs.getString("ACTION"));
-                System.out.println("Entity: " + rs.getString("ENTITY_NAME"));
-                System.out.println("Entity ID: " + rs.getInt("ENTITY_ID"));
-                System.out.println("Details: " + rs.getString("DETAILS"));
-                System.out.println("Date: " + rs.getTimestamp("ACTION_DATE"));
-                System.out.println("----------------------------");
+
+                Map<String, Object> log = new LinkedHashMap<>();
+
+                log.put("logId", rs.getInt("LOGID"));
+
+                log.put("userId", rs.getObject("USERID"));
+
+                log.put("action", rs.getString("ACTION"));
+
+                log.put("entityName", rs.getString("ENTITY_NAME"));
+
+                log.put("entityId", rs.getObject("ENTITY_ID"));
+
+                log.put("details", rs.getString("DETAILS"));
+
+                log.put("actionDate", rs.getTimestamp("ACTION_DATE"));
+
+                logs.add(log);
             }
 
         } catch (SQLException e) {
             System.out.println("Activity Log Error: " + e.getMessage());
         }
+
+        return logs;
+    }
+
+    // Existing console display method
+    public void viewActivityLogs() {
+
+        List<Map<String, Object>> logs = getActivityLogs();
+
+        for (Map<String, Object> log : logs) {
+
+            System.out.println("Log ID: " + log.get("logId"));
+            System.out.println("User ID: " + log.get("userId"));
+            System.out.println("Action: " + log.get("action"));
+            System.out.println("Entity: " + log.get("entityName"));
+            System.out.println("Entity ID: " + log.get("entityId"));
+            System.out.println("Details: " + log.get("details"));
+            System.out.println("Date: " + log.get("actionDate"));
+
+            System.out.println("----------------------------");
+        }
     }
 }
-
-    
-
