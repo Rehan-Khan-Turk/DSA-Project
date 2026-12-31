@@ -137,6 +137,7 @@ async function authFetch(url, options = {}) {
     return response;
 }
 
+
 // =================================
 // ADMIN LOGIN
 // =================================
@@ -199,13 +200,9 @@ document.getElementById("loginForm").addEventListener(
             newToken = result.token;
             sessionToken = result.token;
 
-            sessionStorage.setItem(
-                "veltrixToken",
-                sessionToken
-            );
+            sessionStorage.setItem("veltrixToken", sessionToken);
 
             showAdminDashboard(result.user);
-
             await loadDashboard();
 
         } catch (error) {
@@ -220,10 +217,7 @@ document.getElementById("loginForm").addEventListener(
                         }
                     });
                 } catch (logoutError) {
-                    console.error(
-                        "Login cleanup error:",
-                        logoutError
-                    );
+                    console.error("Login cleanup error:", logoutError);
                 }
             }
 
@@ -238,6 +232,7 @@ document.getElementById("loginForm").addEventListener(
         }
     }
 );
+
 
 // =================================
 // ADMIN LOGOUT
@@ -3544,10 +3539,13 @@ function showAuthMode(mode) {
 signupButton.addEventListener("click", () => {
     showAuthMode("signup");
 });
-document.getElementById("backToSignInBtn").addEventListener("click", () => {
-    showAuthMode("staff");
-});
-showAuthMode("staff");
+const backToSignInBtn = document.getElementById("backToSignInBtn");
+
+if (backToSignInBtn) {
+    backToSignInBtn.addEventListener("click", () => {
+        showAuthMode("staff");
+    });
+}
 // ==========================================
 // CUSTOMER SIGNUP
 // ==========================================
@@ -3622,82 +3620,6 @@ authForms.signup.addEventListener("submit", async function (e) {
 
 });
 
-
-// ==========================================
-// CUSTOMER LOGIN
-// ==========================================
-
-authForms.customer.addEventListener("submit", async function (e) {
-
-    e.preventDefault();
-
-    const errorMessage = document.getElementById("customerLoginError");
-    const button = document.getElementById("customerLoginButton");
-
-    errorMessage.textContent = "";
-
-    const loginData = {
-        name: document.getElementById("customerLoginName").value.trim(),
-        email: document.getElementById("customerLoginEmail").value.trim(),
-        password: document.getElementById("customerLoginPassword").value
-    };
-
-    try {
-
-        button.disabled = true;
-        button.textContent = "SIGNING IN...";
-
-        const response = await fetch(`${API.users}/customer-login`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(loginData)
-        });
-
-        const responseText = await response.text();
-
-let result = {};
-
-try {
-    result = responseText ? JSON.parse(responseText) : {};
-} catch {
-    result = { message: responseText };
-}
-
-if (!response.ok) {
-    throw new Error(
-        result.message || "Invalid login credentials."
-    );
-}
-
-if (!result.token || !result.user) {
-    throw new Error("Invalid login response from server.");
-}
-
-        sessionToken = result.token;
-
-        sessionStorage.setItem("veltrixToken", result.token);
-
-        authForms.customer.reset();
-
-        showAdminDashboard(result.user);
-
-        await loadDashboard();
-
-    } catch (error) {
-
-        errorMessage.textContent =
-            error.message || "Customer login failed.";
-
-    } finally {
-
-        button.disabled = false;
-        button.innerHTML = "CUSTOMER SIGN IN <span>↗</span>";
-
-    }
-
-});
 
 function renderActivityLogs() {
 
